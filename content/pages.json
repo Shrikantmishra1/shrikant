@@ -2,7 +2,7 @@
   "about": {
     "title": "About us",
     "description": "Who we are and why {{siteName}} exists.",
-    "body": "## Welcome to {{siteName}}\n\n{{siteName}} is an independent news and blog site written by {{authorName}}. We publish clear, honest and timely stories so you can stay informed without the noise.\n\n## What we do\n\n- Report on local and national events\n- Explain the background, not only the headline\n- Correct mistakes quickly and openly\n\n## Our promise\n\nWe try to check facts before we publish. If we get something wrong, tell us and we will fix it. You can reach us on the [contact page](/contact).\n\nThank you for reading.",
+    "body": "## Welcome to {{siteName}}\n\n{{siteName}} is an independent news and blog site written by {{authorName}}. We publish clear, honest and timely stories so you can stay informed without the noise.\n\n## What we do\n\n- Report on local and national events\n- Explain the background, not only the headline\n- Correct mistakes quickly and openly\n\n## Our promise\n\nWe try to check facts before we publish. If we get something wrong, tell us and we will fix it. You can reach us on the [contact page](/contact).\nhttps://en.wikipedia.org/wiki/User:ShrikantMishra555\n\nThank you for reading.",
     "updatedAt": "2026-11-30"
   },
   "contact": {
