@@ -20,7 +20,7 @@ export async function POST(req) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('Pick a valid date.');
 
   const coverImage = String(b.coverImage || '');
-  if (coverImage && !/^https:\/\//.test(coverImage)) return bad('Cover image must be an https link.');
+  if (coverImage && !/^(https:\/\/|\/images\/)/.test(coverImage)) return bad('Cover image must be an uploaded image or an https link.');
 
   let canonicalUrl = String(b.canonicalUrl || '').trim();
   if (canonicalUrl) {

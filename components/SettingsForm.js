@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { upload } from '@vercel/blob/client';
+import { previewSrc, uploadImage } from '@/lib/upload-client';
 
 const SOCIALS = [
   ['twitter', 'X (Twitter)', 'https://x.com/yourname'],
@@ -64,8 +64,7 @@ export default function SettingsForm({ initial, defaults, siteUrl, latestUrl }) 
     setError('');
     setUploading(key);
     try {
-      const blob = await upload(`images/${cleanName(file.name)}`, file, { access: 'public', handleUploadUrl: '/api/upload' });
-      set(key, blob.url);
+      set(key, await uploadImage(file, { convert: false }));
     } catch (err) {
       setError(`Image upload failed: ${err.message}`);
     } finally {
@@ -116,7 +115,7 @@ export default function SettingsForm({ initial, defaults, siteUrl, latestUrl }) 
     <div className="field">
       <span>{label}</span>
       <div className="upload-row">
-        {f[key] ? <img src={f[key]} alt="" /> : null}
+        {f[key] ? <img src={previewSrc(f[key])} alt="" /> : null}
         <label className="btn btn-ghost btn-small">
           {uploading === key ? 'Uploading…' : f[key] ? 'Replace' : 'Upload'}
           <input type="file" accept="image/*" hidden disabled={!!uploading} onChange={(e) => onImage(key, e)} />

@@ -18,7 +18,7 @@ export async function GET() {
   const items = posts
     .map((p) => {
       const url = absoluteUrl(postPath(p.slug));
-      const cover = p.coverImage ? `<p><img src="${x(p.coverImage)}" alt="${x(p.coverAlt || p.title)}"></p>` : '';
+      const cover = p.coverImage ? `<p><img src="${x(absoluteUrl(p.coverImage))}" alt="${x(p.coverAlt || p.title)}"></p>` : '';
       return `<item>
 <title>${x(p.title)}</title>
 <link>${url}</link>

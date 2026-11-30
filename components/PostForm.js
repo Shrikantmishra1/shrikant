@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { upload } from '@vercel/blob/client';
+import { previewSrc, uploadImage } from '@/lib/upload-client';
 import { countWords, parseTags, slugify } from '@/lib/text';
 
 const cleanName = (n) => n.replace(/[^\w.\-]/g, '-');
@@ -29,13 +29,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '' 
   const [uploading, setUploading] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  async function uploadFile(file) {
-    const blob = await upload(`images/${cleanName(file.name)}`, file, {
-      access: 'public',
-      handleUploadUrl: '/api/upload',
-    });
-    return blob.url;
-  }
+  const uploadFile = (file) => uploadImage(file);
 
   async function onCover(e) {
     const file = e.target.files?.[0];
@@ -148,7 +142,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '' 
         <span>Cover image</span>
         {form.coverImage && (
           <div className="cover-preview">
-            <img src={form.coverImage} alt={form.coverAlt || 'Cover preview'} />
+            <img src={previewSrc(form.coverImage)} alt={form.coverAlt || 'Cover preview'} />
           </div>
         )}
         <div className="actions">

@@ -9,6 +9,7 @@ module.exports = {
       { source: '/blog/:slug*', headers: publicCache },
       { source: '/tag/:tag*', headers: publicCache },
       { source: '/feed.xml', headers: publicCache },
+      { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/sitemap.xml', headers: publicCache },
       {
         source: '/:path*',
