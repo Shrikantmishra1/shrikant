@@ -1,5 +1,5 @@
 import { isAdmin } from '@/lib/auth-server';
-import { deletePost, getPost, savePost } from '@/lib/posts';
+import { deletePost, describeError, getPost, savePost } from '@/lib/posts';
 import { SLUG_RE, parseTags, slugify } from '@/lib/text';
 import { todayString } from '@/lib/config';
 
@@ -9,6 +9,15 @@ const unauthorized = () => Response.json({ error: 'You are signed out. Sign in a
 const bad = (error, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req) {
+  try {
+    return await handlePost(req);
+  } catch (e) {
+    console.error('[api/posts] save failed:', e);
+    return bad(describeError(e), 500);
+  }
+}
+
+async function handlePost(req) {
   if (!(await isAdmin())) return unauthorized();
   const b = await req.json().catch(() => null);
   if (!b) return bad('Invalid request.');
@@ -66,6 +75,11 @@ export async function DELETE(req) {
   if (!(await isAdmin())) return unauthorized();
   const slug = new URL(req.url).searchParams.get('slug') || '';
   if (!SLUG_RE.test(slug)) return bad('Invalid post.');
-  await deletePost(slug);
-  return Response.json({ ok: true });
+  try {
+    await deletePost(slug);
+    return Response.json({ ok: true });
+  } catch (e) {
+    console.error('[api/posts] delete failed:', e);
+    return bad(describeError(e), 500);
+  }
 }

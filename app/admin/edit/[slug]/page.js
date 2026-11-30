@@ -1,12 +1,25 @@
 import { notFound } from 'next/navigation';
 import PostForm from '@/components/PostForm';
-import { getPost } from '@/lib/posts';
+import Link from 'next/link';
+import { describeError, getPost } from '@/lib/posts';
 import { SITE_URL, todayString } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EditPost({ params }) {
-  const post = await getPost(params.slug, { includeDrafts: true });
+  let post;
+  try {
+    post = await getPost(params.slug, { includeDrafts: true });
+  } catch (e) {
+    return (
+      <section>
+        <h1>Edit post</h1>
+        <p className="msg msg-error" role="alert">
+          Post could not be loaded. {describeError(e)} <Link href="/admin/status">Open status check</Link>
+        </p>
+      </section>
+    );
+  }
   if (!post) notFound();
   return (
     <section>
