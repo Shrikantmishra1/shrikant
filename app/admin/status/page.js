@@ -1,4 +1,4 @@
-import { list } from '@vercel/blob';
+import { ghList, ghRead } from '@/lib/github';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Status', robots: { index: false, follow: false } };
@@ -20,13 +20,15 @@ export default async function StatusPage() {
       ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}`
       : '');
 
-  const blob = has('BLOB_READ_WRITE_TOKEN')
-    ? await run(async () => {
-        const res = await list({ prefix: 'posts/', limit: 100 });
-        const idx = await list({ prefix: 'meta/', limit: 10 });
-        return `OK. ${res.blobs.length} post file(s) found, meta files: ${idx.blobs.map((b) => b.pathname).join(', ') || 'none'}`;
-      })
-    : { ok: false, note: 'BLOB_READ_WRITE_TOKEN is missing. Posts and settings cannot be read or saved.' };
+  const store =
+    has('GITHUB_TOKEN') && repo
+      ? await run(async () => {
+          const names = (await ghList('content/posts')).filter((n) => n.endsWith('.json'));
+          const idx = await ghRead('content/index.json');
+          const set = await ghRead('content/settings.json');
+          return `OK. ${names.length} post file(s) found. index.json: ${idx ? 'yes' : 'not yet (auto-created on first save)'}, settings.json: ${set ? 'yes' : 'not yet'}`;
+        })
+      : { ok: false, note: 'GITHUB_TOKEN or GITHUB_REPO is missing. Posts and settings cannot be read or saved.' };
 
   const github =
     has('GITHUB_TOKEN') && repo
@@ -39,12 +41,11 @@ export default async function StatusPage() {
           const d = await r.json();
           return `OK. Repo ${d.full_name}, push access: ${d.permissions?.push ? 'yes' : 'no'}`;
         })
-      : { ok: false, note: 'GITHUB_TOKEN or GITHUB_REPO is missing. Image upload will not work.' };
+      : { ok: false, note: 'GITHUB_TOKEN or GITHUB_REPO is missing. Posts, settings and image upload will not work.' };
 
   const rows = [
     ['ADMIN_PASSWORD', has('ADMIN_PASSWORD') ? 'set' : 'MISSING'],
     ['SESSION_SECRET', has('SESSION_SECRET') ? 'set' : 'MISSING'],
-    ['BLOB_READ_WRITE_TOKEN', has('BLOB_READ_WRITE_TOKEN') ? 'set' : 'MISSING'],
     ['GITHUB_TOKEN', has('GITHUB_TOKEN') ? 'set' : 'MISSING'],
     ['GITHUB_REPO', repo || 'MISSING'],
   ];
@@ -58,9 +59,9 @@ export default async function StatusPage() {
           <li key={k}><code>{k}</code>: <strong>{v}</strong></li>
         ))}
       </ul>
-      <h2>Blob storage (posts and settings)</h2>
-      <p>{blob.ok ? '✅' : '❌'} {blob.note}</p>
-      <h2>GitHub (image upload)</h2>
+      <h2>Posts and settings (saved in GitHub: content/)</h2>
+      <p>{store.ok ? '✅' : '❌'} {store.note}</p>
+      <h2>GitHub (token and repo access)</h2>
       <p>{github.ok ? '✅' : '❌'} {github.note}</p>
     </section>
   );

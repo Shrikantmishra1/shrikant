@@ -1,19 +1,19 @@
-# Daily blog (Next.js + Vercel Blob) with full SEO
+# Daily blog (Next.js + GitHub storage) with full SEO
 
 A daily blog with a password-protected admin. Write posts, upload cover and inline images,
 save drafts, schedule posts for a future date, edit and delete. No database needed:
-posts are stored in Vercel Blob and images are stored in this Git repo (`public/images/`).
+posts and settings are saved as JSON files in this Git repo (`content/`) through the GitHub API, and images in `public/images/`.
 
 ## Deploy
 
 1. Push this folder to a GitHub repo and import it into Vercel.
-2. In the project: **Storage → Create → Blob** → connect it to the project (adds `BLOB_READ_WRITE_TOKEN`).
+2. No Vercel Storage / Blob is needed.
 3. **Settings → Environment Variables**, add at least:
    - `ADMIN_PASSWORD`, `SESSION_SECRET`
    - `NEXT_PUBLIC_SITE_URL` (your final domain, e.g. `https://myblog.com`)
    - `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_SITE_DESCRIPTION`, `NEXT_PUBLIC_AUTHOR_NAME`
    (see `.env.example` for all options)
-4. **Image uploads (saved in Git, no Blob charges):** add these env vars too
+4. **Posts, settings and images (saved in Git):** add these env vars too
    - `GITHUB_TOKEN`: GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → *Contents: Read and write*
    - `GITHUB_REPO` (optional): `username/repo`. If empty, Vercel's own git variables are used.
    - `GITHUB_BRANCH` (optional): defaults to the deployed branch (usually `main`).
@@ -30,7 +30,7 @@ npm run dev
 
 ## Site settings (Admin → Settings)
 
-Change these without redeploying. They are saved in Blob (`meta/settings.json`) and the environment variables stay as fallbacks.
+Change these without redeploying. They are saved in Git (`content/settings.json`) and the environment variables stay as fallbacks.
 - **General:** site title, tagline, description, author, X handle
 - **Look:** accent colour, light/dark/auto theme, logo, favicon, default share image
 - **Social:** profile links shown in the footer and sent to Google
@@ -71,8 +71,8 @@ Changes can take up to about a minute to show publicly.
 - Images (jpg/png/webp/gif/avif) are shrunk in the browser (max 1600px, WebP) and committed to `public/images/` through the GitHub API. Max 4 MB per image.
 - After an upload Vercel redeploys (about 1 minute). The admin shows a local preview meanwhile; the public link works after the deploy finishes.
 - You can also add images by hand: put the file in `public/images/` and use `/images/yourfile.jpg` as the cover link or `![alt](/images/yourfile.jpg)` in a post.
-- Older posts that still use Vercel Blob image links keep working while the Blob store exists.
+- Posts are saved in `content/posts/<slug>.json`. Commits that only touch `content/` do not trigger a redeploy (see `vercel.json`), because posts are read live through the GitHub API.
 - Changes can take up to about a minute to show on the public site (CDN cache).
 - The generated share image and favicon use a Latin-only font. Posts with a cover image are unaffected.
 - Deleting a post does not delete its images from `public/images/` (delete them in Git if you want).
-- If posts ever look out of sync, delete the `meta/index.json` file in the Blob store. It is rebuilt automatically.
+- If posts ever look out of sync, delete `content/index.json` in the repo. It is rebuilt automatically.
