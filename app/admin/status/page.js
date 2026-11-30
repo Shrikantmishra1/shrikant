@@ -26,7 +26,8 @@ export default async function StatusPage() {
           const names = (await ghList('content/posts')).filter((n) => n.endsWith('.json'));
           const idx = await ghRead('content/index.json');
           const set = await ghRead('content/settings.json');
-          return `OK. ${names.length} post file(s) found. index.json: ${idx ? 'yes' : 'not yet (auto-created on first save)'}, settings.json: ${set ? 'yes' : 'not yet'}`;
+          const pg = await ghRead('content/pages.json');
+          return `OK. ${names.length} post file(s) found. index.json: ${idx ? 'yes' : 'not yet (auto-created on first save)'}, settings.json: ${set ? 'yes' : 'not yet'}, pages.json: ${pg ? 'yes' : 'not yet (defaults used)'}`;
         })
       : { ok: false, note: 'GITHUB_TOKEN or GITHUB_REPO is missing. Posts and settings cannot be read or saved.' };
 

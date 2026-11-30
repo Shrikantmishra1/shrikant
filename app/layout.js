@@ -70,11 +70,18 @@ export default async function RootLayout({ children }) {
             <span className="brand">{s.siteName}</span>
           </Link>
           <span className="tagline">{s.tagline}</span>
+          <nav className="site-nav" aria-label="Main">
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
         </header>
         <main className="page">{children}</main>
         <footer className="footer">
           <span>© {new Date().getFullYear()} {s.siteName}</span>
           <span className="footer-links">
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/privacy">Privacy</Link>
             {socials.map(([k, url]) => (
               <a key={k} href={url} target="_blank" rel="noopener noreferrer me">{SOCIAL_LABELS[k]}</a>
             ))}

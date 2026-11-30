@@ -1,0 +1,91 @@
+import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
+import ContactForm from '@/components/ContactForm';
+import { loadPage, pageUrl } from '@/lib/pages';
+import { absoluteUrl, breadcrumbLd } from '@/lib/seo';
+import { formatDate, SITE_LANG } from '@/lib/config';
+
+const SOCIAL_LABELS = { twitter: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', github: 'GitHub' };
+
+export default async function PageView({ pageKey }) {
+  const { s, info, title, description, html, updatedAt, contact } = await loadPage(pageKey);
+  const url = pageUrl(pageKey);
+  const socials = Object.entries(s.social).filter(([, v]) => v);
+  const isContact = pageKey === 'contact';
+  const items = isContact
+    ? [
+        contact.email && ['Email', <a key="e" href={`mailto:${contact.email}`}>{contact.email}</a>],
+        contact.phone && ['Phone', <a key="p" href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>],
+        contact.address && ['Address', <span key="a" className="pre-line">{contact.address}</span>],
+        contact.hours && ['Hours', <span key="h">{contact.hours}</span>],
+      ].filter(Boolean)
+    : [];
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': info.schema,
+    name: title,
+    description,
+    url,
+    inLanguage: SITE_LANG,
+    isPartOf: { '@type': 'WebSite', name: s.siteName, url: absoluteUrl('/') },
+    dateModified: updatedAt || undefined,
+  };
+
+  return (
+    <article className="post static-page">
+      <JsonLd data={ld} />
+      <JsonLd data={breadcrumbLd([{ name: s.siteName, url: absoluteUrl('/') }, { name: title, url }])} />
+
+      <nav aria-label="Breadcrumb" className="crumbs">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
+
+      <h1 className="post-title">{title}</h1>
+      {updatedAt && <p className="byline">Last updated {formatDate(updatedAt)}</p>}
+
+      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+
+      {isContact && (
+        <>
+          {(items.length > 0 || socials.length > 0) && (
+            <section className="info-grid" aria-label="Contact details">
+              {items.map(([label, value]) => (
+                <div className="info-card" key={label}>
+                  <small>{label}</small>
+                  <div>{value}</div>
+                </div>
+              ))}
+              {socials.length > 0 && (
+                <div className="info-card">
+                  <small>Follow us</small>
+                  <div className="info-links">
+                    {socials.map(([k, link]) => (
+                      <a key={k} href={link} target="_blank" rel="noopener noreferrer me">{SOCIAL_LABELS[k]}</a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+          {contact.email ? (
+            <ContactForm email={contact.email} siteName={s.siteName} />
+          ) : (
+            items.length === 0 && socials.length === 0 && (
+              <p className="msg-note">Contact details will be added soon.</p>
+            )
+          )}
+        </>
+      )}
+
+      {pageKey === 'about' && (
+        <div className="actions cta-row">
+          <Link className="btn" href="/">Read latest posts</Link>
+          <Link className="btn btn-ghost" href="/contact">Contact us</Link>
+        </div>
+      )}
+    </article>
+  );
+}

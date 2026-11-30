@@ -10,6 +10,9 @@ export default async function sitemap() {
 
   return [
     { url: absoluteUrl('/'), lastModified: newest, changeFrequency: 'daily', priority: 1 },
+    { url: absoluteUrl('/about'), lastModified: newest, changeFrequency: 'yearly', priority: 0.5 },
+    { url: absoluteUrl('/contact'), lastModified: newest, changeFrequency: 'yearly', priority: 0.5 },
+    { url: absoluteUrl('/privacy'), lastModified: newest, changeFrequency: 'yearly', priority: 0.3 },
     ...indexable.map((p) => ({
       url: absoluteUrl(postPath(p.slug)),
       lastModified: new Date(p.updatedAt || p.date),

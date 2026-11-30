@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }) {
         <nav className="admin-bar" aria-label="Admin">
           <Link href="/admin">Posts</Link>
           <Link href="/admin/new">New post</Link>
+          <Link href="/admin/pages">Pages</Link>
           <Link href="/admin/settings">Settings</Link>
           <Link href="/admin/status">Status</Link>
           <Link href="/" target="_blank">View site</Link>
