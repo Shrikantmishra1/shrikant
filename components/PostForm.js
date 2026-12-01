@@ -6,7 +6,7 @@ import { countWords, parseTags, slugify } from '@/lib/text';
 
 const cleanName = (n) => n.replace(/[^\w.\-]/g, '-');
 
-export default function PostForm({ initial, isEdit = false, today, siteUrl = '' }) {
+export default function PostForm({ initial, isEdit = false, today, siteUrl = '', categories = [] }) {
   const router = useRouter();
   const textRef = useRef(null);
   const [form, setForm] = useState({
@@ -19,6 +19,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '' 
     coverAlt: initial?.coverAlt || '',
     seoTitle: initial?.seoTitle || '',
     seoDescription: initial?.seoDescription || '',
+    category: initial?.category || '',
     tags: (initial?.tags || []).join(', '),
     canonicalUrl: initial?.canonicalUrl || '',
     noindex: !!initial?.noindex,
@@ -73,7 +74,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '' 
       const res = await fetch('/api/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, isEdit }),
+        body: JSON.stringify({ ...form, category: categories.some((c) => c.slug === form.category) ? form.category : '', isEdit }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -205,6 +206,17 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '' 
           description between the square brackets <code>![like this](…)</code>.
         </small>
       </div>
+
+      <label className="field">
+        <span>Category</span>
+        <select className="input" value={categories.some((c) => c.slug === form.category) ? form.category : ''} onChange={(e) => set('category', e.target.value)}>
+          <option value="">No category</option>
+          {categories.map((c) => (
+            <option key={c.slug} value={c.slug}>{c.name}</option>
+          ))}
+        </select>
+        <small>Shows in the menu section for this category. <a href="/admin/categories">Manage categories</a></small>
+      </label>
 
       <label className="field">
         <span>Tags</span>

@@ -1,14 +1,14 @@
 {
-  "siteName": "Shrikant SBS",
+  "siteName": "Shrikant SBN",
   "tagline": "News",
   "description": "",
   "authorName": "shrikant",
   "twitterHandle": "@Shrikant_555",
-  "accentColor": "#0f172a",
-  "theme": "light",
-  "logoUrl": "/images/mx3ja0tc-shrikant_sbs_logo_4k.png",
-  "faviconUrl": "/images/mx3jadl9-shrikant_sbs_favicon_32.png",
-  "defaultOgImage": "/images/mx3jb0oq-shrikant_sbs_favicon_32.png",
+  "accentColor": "#0d6e73",
+  "theme": "auto",
+  "logoUrl": "",
+  "faviconUrl": "",
+  "defaultOgImage": "",
   "social": {
     "twitter": "https://x.com/Shrikant_555",
     "facebook": "",
@@ -17,7 +17,7 @@
     "linkedin": "",
     "github": ""
   },
-  "gaId": "G-MZHVHWTVF0",
+  "gaId": "",
   "googleVerification": "",
   "bingVerification": ""
 }

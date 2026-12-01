@@ -38,6 +38,10 @@ Change these without redeploying. They are saved in Git (`content/settings.json`
 
 Changes can take up to about a minute to show publicly.
 
+## Categories (Admin → Categories)
+
+Create, rename, reorder and delete categories (Politics, Latest News and Tech News come ready-made). Each post picks one category in the editor. Categories show in the header, in the hamburger menu (with post counts), as chips on the home page, and get their own page at `/category/<name>` (also in the sitemap). Saved in Git (`content/categories.json`). Deleting a category does not delete its posts.
+
 ## Pages (Admin → Pages)
 
 `/about`, `/contact` and `/privacy` are ready-made and editable without redeploying. Edit the title, Google description and text (simple Markdown), and for Contact add email, phone, address and hours. With an email set, the contact page also shows a message form that opens the visitor's email app. Pages are saved in Git (`content/pages.json`), appear in the menu, footer and sitemap, and use words like `{{siteName}}` that fill in automatically. Optional env var: `NEXT_PUBLIC_CONTACT_EMAIL` as the default email.

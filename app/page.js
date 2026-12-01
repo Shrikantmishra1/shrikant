@@ -6,6 +6,7 @@ import Pagination from '@/components/Pagination';
 import { getAllPosts } from '@/lib/posts';
 import { formatDate } from '@/lib/config';
 import { getSettings } from '@/lib/settings';
+import { categoryPath, getCategories } from '@/lib/categories';
 import { blogLd, ogImage, pageMeta, pageNum, paginate, tagPath, topTags } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function Home({ searchParams }) {
   const s = await getSettings();
-  const all = await getAllPosts();
+  const [all, categories] = await Promise.all([getAllPosts(), getCategories()]);
   const page = pageNum(searchParams);
   const { items, totalPages } = paginate(all, page);
   if (page > 1 && !items.length) notFound();
@@ -61,6 +62,14 @@ export default async function Home({ searchParams }) {
         </article>
       )}
 
+      {page === 1 && categories.length > 0 && (
+        <nav className="cat-chips" aria-label="Categories">
+          {categories.map((c) => (
+            <Link key={c.slug} className="cat-chip" href={categoryPath(c.slug)}>{c.name}</Link>
+          ))}
+        </nav>
+      )}
+
       {page === 1 && tags.length > 0 && (
         <nav className="tags topics" aria-label="Topics">
           {tags.map((t) => (
@@ -69,7 +78,7 @@ export default async function Home({ searchParams }) {
         </nav>
       )}
 
-      {list.length > 0 && <PostList posts={list} label="Posts" />}
+      {list.length > 0 && <PostList posts={list} label="Posts" categories={categories} />}
       <Pagination page={page} totalPages={totalPages} basePath="/" />
     </>
   );

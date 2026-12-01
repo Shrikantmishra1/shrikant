@@ -4,6 +4,7 @@ import JsonLd from '@/components/JsonLd';
 import { getAllPosts, getPost } from '@/lib/posts';
 import { formatDate } from '@/lib/config';
 import { getSettings } from '@/lib/settings';
+import { categoryPath, findCategory, getCategories } from '@/lib/categories';
 import { plainText, renderMarkdown } from '@/lib/markdown';
 import { countWords, readingMinutes, tagKey } from '@/lib/text';
 import {
@@ -39,7 +40,8 @@ export default async function PostPage({ params }) {
   const post = await getPost(params.slug);
   if (!post) notFound();
 
-  const all = await getAllPosts();
+  const [all, categories] = await Promise.all([getAllPosts(), getCategories()]);
+  const category = findCategory(categories, post.category);
   const idx = all.findIndex((p) => p.slug === post.slug);
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
@@ -47,7 +49,7 @@ export default async function PostPage({ params }) {
   const keys = new Set((post.tags || []).map(tagKey));
   const related = all
     .filter((p) => p.slug !== post.slug)
-    .map((p) => ({ p, score: (p.tags || []).filter((t) => keys.has(tagKey(t))).length }))
+    .map((p) => ({ p, score: (p.tags || []).filter((t) => keys.has(tagKey(t))).length + (category && p.category === category.slug ? 1 : 0) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
     .slice(0, 3)
@@ -71,6 +73,7 @@ export default async function PostPage({ params }) {
       <JsonLd
         data={breadcrumbLd([
           { name: s.siteName, url: absoluteUrl('/') },
+          ...(category ? [{ name: category.name, url: absoluteUrl(categoryPath(category.slug)) }] : []),
           { name: post.title, url },
         ])}
       />
@@ -78,10 +81,19 @@ export default async function PostPage({ params }) {
       <nav aria-label="Breadcrumb" className="crumbs">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
+        {category && (
+          <>
+            <Link href={categoryPath(category.slug)}>{category.name}</Link>
+            <span aria-hidden="true">/</span>
+          </>
+        )}
         <span aria-current="page">{post.title}</span>
       </nav>
 
-      <time className="date" dateTime={post.date}>{formatDate(post.date)}</time>
+      <time className="date" dateTime={post.date}>
+        {category && <Link href={categoryPath(category.slug)} className="cat-badge">{category.name}</Link>}
+        {formatDate(post.date)}
+      </time>
       <h1 className="post-title">{post.title}</h1>
       <p className="byline">
         By {s.authorName}. {mins} min read.

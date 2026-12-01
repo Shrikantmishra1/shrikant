@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { Newsreader, Bricolage_Grotesque } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
 import Analytics from '@/components/Analytics';
+import SiteMenu from '@/components/SiteMenu';
+import { getAllPosts } from '@/lib/posts';
+import { getCategories } from '@/lib/categories';
 import { SITE_URL, SITE_LANG } from '@/lib/config';
 import { absoluteUrl, websiteLd } from '@/lib/seo';
 import { DEFAULT_ACCENT, getSettings, inkOn } from '@/lib/settings';
@@ -51,6 +54,10 @@ export default async function RootLayout({ children }) {
   const s = await getSettings();
   const customAccent = s.accentColor && s.accentColor !== DEFAULT_ACCENT;
   const socials = Object.entries(s.social).filter(([, v]) => v);
+  const [cats, posts] = await Promise.all([getCategories(), getAllPosts()]);
+  const counts = {};
+  for (const p of posts) if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
+  const menuCats = cats.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] || 0 }));
 
   return (
     <html lang={SITE_LANG} className={`${serif.variable} ${sans.variable}`} data-theme={s.theme === 'auto' ? undefined : s.theme}>
@@ -69,11 +76,18 @@ export default async function RootLayout({ children }) {
             {s.logoUrl && <img className="brand-logo" src={s.logoUrl} alt="" />}
             <span className="brand">{s.siteName}</span>
           </Link>
-          <span className="tagline">{s.tagline}</span>
-          <nav className="site-nav" aria-label="Main">
-            <Link href="/about">About</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
+          <SiteMenu
+            siteName={s.siteName}
+            tagline={s.tagline}
+            logoUrl={s.logoUrl}
+            categories={menuCats}
+            pages={[
+              { href: '/about', label: 'About' },
+              { href: '/contact', label: 'Contact' },
+              { href: '/privacy', label: 'Privacy Policy' },
+            ]}
+            socials={socials.map(([k, url]) => ({ label: SOCIAL_LABELS[k], url }))}
+          />
         </header>
         <main className="page">{children}</main>
         <footer className="footer">

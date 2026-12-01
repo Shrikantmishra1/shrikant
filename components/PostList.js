@@ -1,12 +1,16 @@
 import Link from 'next/link';
 import { formatDate } from '@/lib/config';
 
-export default function PostList({ posts, label = 'Posts' }) {
+export default function PostList({ posts, label = 'Posts', categories = [] }) {
+  const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   return (
     <section aria-label={label} className="archive">
       {posts.map((p) => (
         <Link key={p.slug} href={`/blog/${p.slug}`} className="entry">
-          <time className="date" dateTime={p.date}>{formatDate(p.date)}</time>
+          <time className="date" dateTime={p.date}>
+            {names[p.category] && <span className="cat-badge">{names[p.category]}</span>}
+            {formatDate(p.date)}
+          </time>
           <div className="entry-text">
             <h2>{p.title}</h2>
             {p.excerpt && <p>{p.excerpt}</p>}

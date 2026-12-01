@@ -3,6 +3,7 @@ import PostForm from '@/components/PostForm';
 import Link from 'next/link';
 import { describeError, getPost } from '@/lib/posts';
 import { SITE_URL, todayString } from '@/lib/config';
+import { loadCategories } from '@/lib/categories';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,10 +22,11 @@ export default async function EditPost({ params }) {
     );
   }
   if (!post) notFound();
+  const categories = await loadCategories({ fresh: true });
   return (
     <section>
       <h1>Edit post</h1>
-      <PostForm initial={post} isEdit today={todayString()} siteUrl={SITE_URL} />
+      <PostForm initial={post} isEdit today={todayString()} siteUrl={SITE_URL} categories={categories} />
     </section>
   );
 }

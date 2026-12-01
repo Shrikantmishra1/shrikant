@@ -2,6 +2,7 @@ import { isAdmin } from '@/lib/auth-server';
 import { deletePost, describeError, getPost, savePost } from '@/lib/posts';
 import { SLUG_RE, parseTags, slugify } from '@/lib/text';
 import { todayString } from '@/lib/config';
+import { loadCategories } from '@/lib/categories';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,12 @@ async function handlePost(req) {
     }
   }
 
+  const category = String(b.category || '').trim();
+  if (category) {
+    const cats = await loadCategories({ fresh: true });
+    if (!cats.some((c) => c.slug === category)) return bad('Pick a category from the list.');
+  }
+
   const isEdit = Boolean(b.isEdit);
   const slug = isEdit ? String(b.slug || '') : slugify(String(b.slug || '') || title) || `post-${date}`;
   if (!SLUG_RE.test(slug)) return bad('Link can only use letters, numbers and hyphens.');
@@ -61,6 +68,7 @@ async function handlePost(req) {
     coverAlt: String(b.coverAlt || '').trim().slice(0, 125),
     seoTitle: String(b.seoTitle || '').trim().slice(0, 120),
     seoDescription: String(b.seoDescription || '').trim().slice(0, 200),
+    category,
     tags: parseTags(b.tags),
     canonicalUrl,
     noindex: Boolean(b.noindex),

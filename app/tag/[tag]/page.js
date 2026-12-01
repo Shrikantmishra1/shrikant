@@ -4,6 +4,7 @@ import PostList from '@/components/PostList';
 import Pagination from '@/components/Pagination';
 import { getAllPosts } from '@/lib/posts';
 import { getSettings } from '@/lib/settings';
+import { getCategories } from '@/lib/categories';
 import { tagKey } from '@/lib/text';
 import { absoluteUrl, breadcrumbLd, ogImage, pageMeta, pageNum, paginate, tagPath } from '@/lib/seo';
 
@@ -40,6 +41,7 @@ export default async function TagPage({ params, searchParams }) {
   const s = await getSettings();
   const { name, posts } = await load(params.tag);
   if (!posts.length) notFound();
+  const categories = await getCategories();
   const page = pageNum(searchParams);
   const { items, totalPages } = paginate(posts, page);
   if (!items.length) notFound();
@@ -58,7 +60,7 @@ export default async function TagPage({ params, searchParams }) {
         <h1 className="post-title">{name}</h1>
         <p className="muted">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
       </header>
-      <PostList posts={items} label={`Posts about ${name}`} />
+      <PostList posts={items} label={`Posts about ${name}`} categories={categories} />
       <Pagination page={page} totalPages={totalPages} basePath={base} />
     </>
   );
