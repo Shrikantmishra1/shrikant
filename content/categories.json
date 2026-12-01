@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "politics",
+    "name": "Politics",
+    "description": "Government, elections, policy and political developments."
+  },
+  {
+    "slug": "latest-news",
+    "name": "Latest News",
+    "description": "The newest stories as they happen."
+  },
+  {
+    "slug": "tech-news",
+    "name": "Tech News",
+    "description": "Technology, gadgets, apps, AI and the internet."
+  }
+]
