@@ -1,4 +1,4 @@
-const publicCache = [{ key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=600' }];
+const publicCache = [{ key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=60' }];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -8,6 +8,7 @@ module.exports = {
       { source: '/', headers: publicCache },
       { source: '/blog/:slug*', headers: publicCache },
       { source: '/tag/:tag*', headers: publicCache },
+      { source: '/category/:slug*', headers: publicCache },
       { source: '/about', headers: publicCache },
       { source: '/contact', headers: publicCache },
       { source: '/privacy', headers: publicCache },

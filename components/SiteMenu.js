@@ -42,7 +42,7 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
   const drawer = (
     <div className={`drawer-root${open ? ' is-open' : ''}`} aria-hidden={!open}>
       <div className="drawer-scrim" onClick={close} />
-      <aside className="drawer" id="site-drawer" role="dialog" aria-modal="true" aria-label="Site menu" inert={open ? undefined : ''}>
+      <aside className="drawer" id="site-drawer" role="dialog" aria-modal="true" aria-label="Site menu">
         <div className="drawer-head">
           <Link href="/" className="brand-wrap" onClick={() => setOpen(false)}>
             {logoUrl && <img className="brand-logo" src={logoUrl} alt="" />}
