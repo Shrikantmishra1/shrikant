@@ -28,7 +28,17 @@ export async function generateMetadata() {
     applicationName: s.siteName,
     authors: [{ name: s.authorName }],
     creator: s.authorName,
-    icons: { icon: [{ url: '/icon' }], apple: [{ url: '/icon' }] },
+    icons: {
+      icon: [
+        { url: '/icon.svg', type: 'image/svg+xml' },
+        { url: '/icon-96.png', type: 'image/png', sizes: '96x96' },
+        { url: '/favicon.ico', sizes: 'any' },
+      ],
+      shortcut: [{ url: '/favicon.ico' }],
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+    manifest: '/manifest.webmanifest',
+    appleWebApp: { capable: true, title: s.siteName.length > 20 ? 'Shrikant SBS' : s.siteName, statusBarStyle: 'default' },
     robots: {
       index: true,
       follow: true,
