@@ -13,5 +13,10 @@
     "slug": "tech-news",
     "name": "Tech News",
     "description": "Technology, gadgets, apps, AI and the internet."
+  },
+  {
+    "slug": "world-news",
+    "name": "World News",
+    "description": "World/ Defence news"
   }
 ]
