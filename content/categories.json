@@ -18,5 +18,10 @@
     "slug": "world-news",
     "name": "World News",
     "description": "World/ Defence news"
+  },
+  {
+    "slug": "business-listing",
+    "name": "Business listing",
+    "description": "Business listing"
   }
 ]
