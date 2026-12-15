@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import LiveBadge from '@/components/LiveBadge';
 
 // Header navigation: inline category links on wide screens + a hamburger that opens a slide-in drawer.
 export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], pages = [], socials = [] }) {
@@ -60,6 +61,12 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
             <span className="drawer-name">Home</span>
           </Link>
 
+          <Link href="/sports" className={`drawer-link${active('/sports') ? ' is-active' : ''}`}>
+            <span className="drawer-ico" aria-hidden="true">🏏</span>
+            <span className="drawer-name">Live Sports</span>
+            <LiveBadge />
+          </Link>
+
           {categories.length > 0 && (
             <>
               <h2 className="drawer-title">Categories</h2>
@@ -101,13 +108,12 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
 
   return (
     <>
-      {inline.length > 0 && (
-        <nav className="nav-inline" aria-label="Categories">
-          {inline.map((c) => (
-            <Link key={c.slug} href={`/category/${c.slug}`} className={active(`/category/${c.slug}`) ? 'is-active' : ''}>{c.name}</Link>
-          ))}
-        </nav>
-      )}
+      <nav className="nav-inline" aria-label="Categories">
+        {inline.map((c) => (
+          <Link key={c.slug} href={`/category/${c.slug}`} className={active(`/category/${c.slug}`) ? 'is-active' : ''}>{c.name}</Link>
+        ))}
+        <Link href="/sports" className={`nav-sports${active('/sports') ? ' is-active' : ''}`}>Sports<LiveBadge /></Link>
+      </nav>
       <button
         ref={btnRef}
         type="button"
