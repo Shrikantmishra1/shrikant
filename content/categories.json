@@ -18,5 +18,10 @@
     "slug": "world-news",
     "name": "World News",
     "description": "World/ Defence news"
+  },
+  {
+    "slug": "sports",
+    "name": "Sports",
+    "description": "Get All Sports Updated News Here"
   }
 ]
