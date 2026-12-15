@@ -26,7 +26,7 @@ export async function GET() {
 <pubDate>${new Date(`${p.date}T00:00:00Z`).toUTCString()}</pubDate>
 <description>${x(postDescription(p))}</description>
 ${(p.tags || []).map((t) => `<category>${x(t)}</category>`).join('')}
-<content:encoded>${cdata(cover + renderMarkdown(p.content))}</content:encoded>
+<content:encoded>${cdata(cover + renderMarkdown(p.content, { feed: true }))}</content:encoded>
 </item>`;
     })
     .join('\n');

@@ -5,10 +5,10 @@ import { getAllPosts, getPost } from '@/lib/posts';
 import { formatDate } from '@/lib/config';
 import { getSettings } from '@/lib/settings';
 import { categoryPath, findCategory, getCategories } from '@/lib/categories';
-import { plainText, renderMarkdown } from '@/lib/markdown';
+import { extractVideos, plainText, renderMarkdown } from '@/lib/markdown';
 import { countWords, readingMinutes, tagKey } from '@/lib/text';
 import {
-  absoluteUrl, breadcrumbLd, ogImage, pageMeta, postDescription, postLd, postPath, postSeoTitle, tagPath,
+  absoluteUrl, breadcrumbLd, isoModified, isoPublished, ogImage, pageMeta, postDescription, postLd, postPath, postSeoTitle, tagPath,
 } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -27,9 +27,10 @@ export async function generateMetadata({ params }) {
     type: 'article',
     noindex: post.noindex,
     og: {
-      publishedTime: post.date,
-      modifiedTime: post.updatedAt || post.date,
+      publishedTime: isoPublished(post),
+      modifiedTime: isoModified(post),
       authors: [s.authorName],
+      section: findCategory(await getCategories(), post.category)?.name,
       tags: post.tags?.length ? post.tags : undefined,
     },
   });
@@ -52,8 +53,16 @@ export default async function PostPage({ params }) {
     .map((p) => ({ p, score: (p.tags || []).filter((t) => keys.has(tagKey(t))).length + (category && p.category === category.slug ? 1 : 0) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
-    .slice(0, 3)
+    .slice(0, 4)
     .map((x) => x.p);
+  // never leave a post without internal links: top up with the newest other posts
+  if (related.length < 4) {
+    for (const p of all) {
+      if (related.length >= 4) break;
+      if (p.slug !== post.slug && !related.some((r) => r.slug === p.slug)) related.push(p);
+    }
+  }
+  const videos = extractVideos(post.content);
 
   const words = countWords(plainText(post.content));
   const mins = readingMinutes(words);
@@ -68,6 +77,8 @@ export default async function PostPage({ params }) {
           description: postDescription(post),
           wordCount: words,
           s,
+          category,
+          videos,
         })}
       />
       <JsonLd
@@ -114,6 +125,12 @@ export default async function PostPage({ params }) {
         </p>
       )}
 
+      {category && (
+        <p className="more-in-cat">
+          More <Link href={categoryPath(category.slug)}>{category.name}</Link> stories on {s.siteName}
+        </p>
+      )}
+
       {(newer || older) && (
         <nav className="postnav" aria-label="More posts">
           {older ? (
@@ -133,8 +150,8 @@ export default async function PostPage({ params }) {
 
       {related.length > 0 && (
         <aside className="related" aria-label="Related posts">
-          <h2>Related posts</h2>
-          <ul>
+          <h2>Also read</h2>
+          <ul className="related-list">
             {related.map((p) => (
               <li key={p.slug}>
                 <Link href={postPath(p.slug)}>{p.title}</Link>

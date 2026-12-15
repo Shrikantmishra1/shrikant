@@ -3,7 +3,7 @@ import JsonLd from '@/components/JsonLd';
 import ContactForm from '@/components/ContactForm';
 import { loadPage, pageUrl } from '@/lib/pages';
 import { absoluteUrl, breadcrumbLd } from '@/lib/seo';
-import { formatDate, SITE_LANG } from '@/lib/config';
+import { formatDate, SITE_LANG, SITE_URL } from '@/lib/config';
 
 const SOCIAL_LABELS = { twitter: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', github: 'GitHub' };
 
@@ -28,7 +28,9 @@ export default async function PageView({ pageKey }) {
     description,
     url,
     inLanguage: SITE_LANG,
-    isPartOf: { '@type': 'WebSite', name: s.siteName, url: absoluteUrl('/') },
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': `${SITE_URL}/#organization` },
+    about: pageKey === 'about' ? { '@id': `${SITE_URL}/#organization` } : undefined,
     dateModified: updatedAt || undefined,
   };
 

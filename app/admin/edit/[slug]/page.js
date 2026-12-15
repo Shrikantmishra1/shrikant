@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import PostForm from '@/components/PostForm';
 import Link from 'next/link';
-import { describeError, getPost } from '@/lib/posts';
+import { describeError, getAllPosts, getPost } from '@/lib/posts';
 import { SITE_URL, todayString } from '@/lib/config';
 import { loadCategories } from '@/lib/categories';
 
@@ -23,10 +23,11 @@ export default async function EditPost({ params }) {
   }
   if (!post) notFound();
   const categories = await loadCategories({ fresh: true });
+  const linkPosts = await getAllPosts({ includeDrafts: true }).then((l) => l.map((p) => ({ slug: p.slug, title: p.title }))).catch(() => []);
   return (
     <section>
       <h1>Edit post</h1>
-      <PostForm initial={post} isEdit today={todayString()} siteUrl={SITE_URL} categories={categories} />
+      <PostForm initial={post} isEdit today={todayString()} siteUrl={SITE_URL} categories={categories} linkPosts={linkPosts} />
     </section>
   );
 }

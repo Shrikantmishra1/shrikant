@@ -6,7 +6,7 @@ import { countWords, parseTags, slugify } from '@/lib/text';
 
 const cleanName = (n) => n.replace(/[^\w.\-]/g, '-');
 
-export default function PostForm({ initial, isEdit = false, today, siteUrl = '', categories = [] }) {
+export default function PostForm({ initial, isEdit = false, today, siteUrl = '', categories = [], linkPosts = [] }) {
   const router = useRouter();
   const textRef = useRef(null);
   const [form, setForm] = useState({
@@ -28,6 +28,12 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState('');
+  const [tool, setTool] = useState(''); // '', 'video', 'table', 'link'
+  const [videoUrl, setVideoUrl] = useState('');
+  const [videoTitle, setVideoTitle] = useState('');
+  const [tblCols, setTblCols] = useState(3);
+  const [tblRows, setTblRows] = useState(3);
+  const [linkQuery, setLinkQuery] = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const uploadFile = (file) => uploadImage(file);
@@ -65,6 +71,44 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
       e.target.value = '';
     }
   }
+
+  // Insert text at the cursor (or replace the selected text when `wrap` is true)
+  function insertAtCursor(text, { wrap = false } = {}) {
+    const el = textRef.current;
+    const a = el ? el.selectionStart : form.content.length;
+    const b = el ? el.selectionEnd : a;
+    setForm((f) => ({ ...f, content: f.content.slice(0, a) + text + f.content.slice(wrap ? b : a) }));
+    setTool('');
+  }
+
+  function addVideo() {
+    const url = videoUrl.trim();
+    if (!/^https?:\/\/\S+$/.test(url)) { setError('Paste a full video link (YouTube, Vimeo or a direct .mp4 link).'); return; }
+    setError('');
+    const title = videoTitle.trim().replace(/[\[\]]/g, '') || 'Video';
+    insertAtCursor(`\n\n@[${title}](${url})\n\n`);
+    setVideoUrl('');
+    setVideoTitle('');
+  }
+
+  function addTable() {
+    const c = Math.min(8, Math.max(2, +tblCols || 2));
+    const r = Math.min(30, Math.max(1, +tblRows || 1));
+    const row = (f) => `| ${Array.from({ length: c }, (_, i) => f(i)).join(' | ')} |`;
+    const md = ['', '', row((i) => `Column ${i + 1}`), row(() => '---'), ...Array.from({ length: r }, () => row(() => 'Text')), '', ''].join('\n');
+    insertAtCursor(md);
+  }
+
+  function addLink(p) {
+    const el = textRef.current;
+    const selected = el && el.selectionEnd > el.selectionStart ? form.content.slice(el.selectionStart, el.selectionEnd) : '';
+    insertAtCursor(`[${selected || p.title}](/blog/${p.slug})`, { wrap: true });
+    setLinkQuery('');
+  }
+
+  const linkMatches = linkPosts
+    .filter((p) => p.slug !== form.slug && (!linkQuery.trim() || p.title.toLowerCase().includes(linkQuery.trim().toLowerCase())))
+    .slice(0, 8);
 
   async function save(e) {
     e.preventDefault();
@@ -105,6 +149,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
     [!!form.coverImage && !!form.coverAlt.trim(), 'Cover image has alt text'],
     [parseTags(form.tags).length > 0, 'At least one tag'],
     [words >= 300, `At least 300 words (now ${words})`],
+    [(form.content.split('](/blog/').length - 1) + (host ? form.content.split(`](${siteUrl}/blog/`).length - 1 : 0) >= 2, 'At least 2 internal links to other posts'],
   ];
 
   return (
@@ -187,11 +232,50 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
       <div className="field">
         <div className="field-head">
           <span>Post</span>
-          <label className="btn btn-ghost btn-small">
-            {uploading === 'inline' ? 'Uploading…' : 'Insert image'}
-            <input type="file" accept="image/*" onChange={onInline} hidden disabled={!!uploading} />
-          </label>
+          <div className="actions">
+            <label className="btn btn-ghost btn-small">
+              {uploading === 'inline' ? 'Uploading…' : 'Insert image'}
+              <input type="file" accept="image/*" onChange={onInline} hidden disabled={!!uploading} />
+            </label>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => setTool(tool === 'table' ? '' : 'table')}>Table</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => setTool(tool === 'video' ? '' : 'video')}>Video</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => setTool(tool === 'link' ? '' : 'link')}>Internal link</button>
+          </div>
         </div>
+
+        {tool === 'table' && (
+          <div className="seo-box" style={{ padding: '0.8rem' }}>
+            <div className="row">
+              <label className="field"><span>Columns</span><input className="input" type="number" min={2} max={8} value={tblCols} onChange={(e) => setTblCols(e.target.value)} /></label>
+              <label className="field"><span>Rows</span><input className="input" type="number" min={1} max={30} value={tblRows} onChange={(e) => setTblRows(e.target.value)} /></label>
+            </div>
+            <div className="actions"><button type="button" className="btn btn-small" onClick={addTable}>Insert table at cursor</button></div>
+            <small>Then type your text into the cells. The row of <code>---</code> separates the heading from the data.</small>
+          </div>
+        )}
+
+        {tool === 'video' && (
+          <div className="seo-box" style={{ padding: '0.8rem' }}>
+            <input className="input" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=… or https://vimeo.com/… or https://…/video.mp4" aria-label="Video link" />
+            <input className="input" value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder="Video title (shown under the video and used by Google)" aria-label="Video title" />
+            <div className="actions"><button type="button" className="btn btn-small" onClick={addVideo}>Insert video at cursor</button></div>
+          </div>
+        )}
+
+        {tool === 'link' && (
+          <div className="seo-box" style={{ padding: '0.8rem' }}>
+            <input className="input" value={linkQuery} onChange={(e) => setLinkQuery(e.target.value)} placeholder="Search your posts by title" aria-label="Search posts to link" />
+            {linkMatches.length ? (
+              <ul className="checklist">
+                {linkMatches.map((p) => (
+                  <li key={p.slug}><button type="button" className="btn btn-ghost btn-small" onClick={() => addLink(p)}>{p.title}</button></li>
+                ))}
+              </ul>
+            ) : <small>No matching posts.</small>}
+            <small>Tip: select some words in the post first, then pick a post. The selected words become the link text (use words that describe the other post).</small>
+          </div>
+        )}
+
         <textarea
           ref={textRef}
           className="input input-body"
@@ -202,7 +286,8 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
         />
         <small>
           Formatting: <code># Heading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>[text](https://link)</code>,{' '}
-          <code>- list item</code>, <code>&gt; quote</code>. Leave a blank line between paragraphs. Edit the image
+          <code>- list item</code>, <code>&gt; quote</code>, internal link <code>[text](/blog/post-link)</code>, video <code>@[Title](https://youtu.be/ID)</code>,
+          table <code>| A | B |</code> with a <code>| --- | --- |</code> row under the heading. Leave a blank line between paragraphs. Edit the image
           description between the square brackets <code>![like this](…)</code>.
         </small>
       </div>

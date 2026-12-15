@@ -7,7 +7,8 @@ import SiteMenu from '@/components/SiteMenu';
 import { getAllPosts } from '@/lib/posts';
 import { getCategories } from '@/lib/categories';
 import { SITE_URL, SITE_LANG } from '@/lib/config';
-import { absoluteUrl, websiteLd } from '@/lib/seo';
+import { absoluteUrl, brandName, websiteLd } from '@/lib/seo';
+import { categoryPath } from '@/lib/categories';
 import { DEFAULT_ACCENT, getSettings, inkOn } from '@/lib/settings';
 
 const serif = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
@@ -23,7 +24,7 @@ export async function generateMetadata() {
   const ogImg = s.defaultOgImage || absoluteUrl(`/api/og?title=${encodeURIComponent(s.siteName)}`);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: s.siteName, template: `%s | ${s.siteName}` },
+    title: { default: s.siteName, template: `%s | ${brandName(s)}` },
     description: s.description,
     applicationName: s.siteName,
     authors: [{ name: s.authorName }],
@@ -101,6 +102,13 @@ export default async function RootLayout({ children }) {
         </header>
         <main className="page">{children}</main>
         <footer className="footer">
+          {menuCats.some((c) => c.count > 0) && (
+            <nav className="footer-cats" aria-label="Categories">
+              {menuCats.filter((c) => c.count > 0).map((c) => (
+                <Link key={c.slug} href={categoryPath(c.slug)}>{c.name}</Link>
+              ))}
+            </nav>
+          )}
           <span>© {new Date().getFullYear()} {s.siteName}</span>
           <span className="footer-links">
             <Link href="/about">About</Link>

@@ -84,3 +84,28 @@ Create, rename, reorder and delete categories (Politics, Latest News and Tech Ne
 - The generated share image and favicon use a Latin-only font. Posts with a cover image are unaffected.
 - Deleting a post does not delete its images from `public/images/` (delete them in Git if you want).
 - If posts ever look out of sync, delete `content/index.json` in the repo. It is rebuilt automatically.
+
+## Writing posts: tables, videos and internal links
+
+The post editor has **Table**, **Video** and **Internal link** buttons. You can also type them:
+
+```
+| Party | Seats | Share |
+| :---- | ----: | :---: |
+| A     | 120   | 40%   |
+
+@[Video title](https://youtu.be/VIDEO_ID)
+@[Clip title](https://example.com/clip.mp4)
+
+Read our [FCRA bill explainer](/blog/fcra-amendment-bill-2026-explained).
+```
+
+- Tables scroll sideways on phones. `:---` left, `---:` right, `:---:` centre.
+- Videos: YouTube, Vimeo, or a direct https `.mp4/.webm` link. A YouTube link alone on a line also embeds. Videos get `VideoObject` schema automatically.
+- Internal links: use `/blog/slug`. A full `https://your-site/blog/slug` link is converted to an internal link (same tab).
+
+## SEO notes
+
+- Site is described as a news and information site: `NewsMediaOrganization`, `WebSite`, `NewsArticle` (+ `VideoObject`), `BreadcrumbList`, home `CollectionPage` + `ItemList`.
+- Sitemap lists at most 5 tag pages (`MAX_TAGS` in `app/sitemap.js`).
+- Titles use the short brand ("Shrikant SBS") and never repeat it.
