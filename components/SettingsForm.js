@@ -32,6 +32,7 @@ export default function SettingsForm({ initial, defaults, siteUrl, latestUrl }) 
     twitterHandle: initial.twitterHandle || '',
     accentColor: initial.accentColor || defaults.accentColor,
     theme: initial.theme || 'auto',
+    showLiveSports: initial.showLiveSports !== false,
     logoUrl: initial.logoUrl || '',
     faviconUrl: initial.faviconUrl || '',
     defaultOgImage: initial.defaultOgImage || '',
@@ -182,6 +183,13 @@ export default function SettingsForm({ initial, defaults, siteUrl, latestUrl }) 
                   <button key={v} type="button" aria-pressed={f.theme === v} onClick={() => set('theme', v)}>{l}</button>
                 ))}
               </div>
+            </div>
+            <div className="field"><span>Live Scores link</span>
+              <label className="check">
+                <input type="checkbox" checked={f.showLiveSports} onChange={(e) => set('showLiveSports', e.target.checked)} />
+                <span>Show “Live Scores” in the header and menu</span>
+              </label>
+              <small>Untick to hide it from the menu. The /sports page still works if someone opens the link.</small>
             </div>
             <div className="preview-bar" style={{ '--accent': f.accentColor }}>
               {f.logoUrl && <img className="brand-logo" src={f.logoUrl} alt="" />}

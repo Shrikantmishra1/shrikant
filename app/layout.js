@@ -92,6 +92,7 @@ export default async function RootLayout({ children }) {
             tagline={s.tagline}
             logoUrl={s.logoUrl}
             categories={menuCats}
+            showLiveSports={s.showLiveSports}
             pages={[
               { href: '/about', label: 'About' },
               { href: '/contact', label: 'Contact' },

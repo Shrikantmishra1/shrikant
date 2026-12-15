@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import LiveBadge from '@/components/LiveBadge';
 
 // Header navigation: inline category links on wide screens + a hamburger that opens a slide-in drawer.
-export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], pages = [], socials = [] }) {
+export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], pages = [], socials = [], showLiveSports = true }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -38,7 +38,7 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
   }, [open, close]);
 
   const active = (href) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
-  const inline = categories.slice(0, 5);
+  const inline = categories.slice(0, showLiveSports ? 3 : 4); // keep the header on one line
 
   const drawer = (
     <div className={`drawer-root${open ? ' is-open' : ''}`} aria-hidden={!open}>
@@ -61,11 +61,13 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
             <span className="drawer-name">Home</span>
           </Link>
 
-          <Link href="/sports" className={`drawer-link${active('/sports') ? ' is-active' : ''}`}>
-            <span className="drawer-ico" aria-hidden="true">🏏</span>
-            <span className="drawer-name">Live Sports</span>
-            <LiveBadge />
-          </Link>
+          {showLiveSports && (
+            <Link href="/sports" className={`drawer-link${active('/sports') ? ' is-active' : ''}`}>
+              <span className="drawer-ico" aria-hidden="true">🏏</span>
+              <span className="drawer-name">Live Scores</span>
+              <LiveBadge />
+            </Link>
+          )}
 
           {categories.length > 0 && (
             <>
@@ -108,12 +110,16 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
 
   return (
     <>
+      {(inline.length > 0 || showLiveSports) && (
       <nav className="nav-inline" aria-label="Categories">
         {inline.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className={active(`/category/${c.slug}`) ? 'is-active' : ''}>{c.name}</Link>
         ))}
-        <Link href="/sports" className={`nav-sports${active('/sports') ? ' is-active' : ''}`}>Sports<LiveBadge /></Link>
+        {showLiveSports && (
+          <Link href="/sports" className={`nav-sports${active('/sports') ? ' is-active' : ''}`}>Live Scores<LiveBadge /></Link>
+        )}
       </nav>
+      )}
       <button
         ref={btnRef}
         type="button"
