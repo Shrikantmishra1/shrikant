@@ -1,5 +1,6 @@
 import './globals.css';
 import Link from 'next/link';
+import { getMenu } from '@/lib/pages';
 import { Newsreader, Bricolage_Grotesque } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
 import Analytics from '@/components/Analytics';
@@ -65,7 +66,7 @@ export default async function RootLayout({ children }) {
   const s = await getSettings();
   const customAccent = s.accentColor && s.accentColor !== DEFAULT_ACCENT;
   const socials = Object.entries(s.social).filter(([, v]) => v);
-  const [cats, posts] = await Promise.all([getCategories(), getAllPosts()]);
+  const [cats, posts, menu] = await Promise.all([getCategories(), getAllPosts(), getMenu()]);
   const counts = {};
   for (const p of posts) if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
   const menuCats = cats.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] || 0 }));
@@ -93,11 +94,7 @@ export default async function RootLayout({ children }) {
             logoUrl={s.logoUrl}
             categories={menuCats}
             showLiveSports={s.showLiveSports}
-            pages={[
-              { href: '/about', label: 'About' },
-              { href: '/contact', label: 'Contact' },
-              { href: '/privacy', label: 'Privacy Policy' },
-            ]}
+            pages={menu}
             socials={socials.map(([k, url]) => ({ label: SOCIAL_LABELS[k], url }))}
           />
         </header>
@@ -112,9 +109,9 @@ export default async function RootLayout({ children }) {
           )}
           <span>© {new Date().getFullYear()} {s.siteName}</span>
           <span className="footer-links">
-            <Link href="/about">About</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/privacy">Privacy</Link>
+            {menu.filter((m) => m.footer).map((m, i) => (
+              <Link key={i} href={m.href}>{m.label}</Link>
+            ))}
             {socials.map(([k, url]) => (
               <a key={k} href={url} target="_blank" rel="noopener noreferrer me">{SOCIAL_LABELS[k]}</a>
             ))}

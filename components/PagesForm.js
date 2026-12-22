@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const TABS = [['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy']];
 const TOKEN_HELP = [
   ['{{siteName}}', 'your site title'],
   ['{{authorName}}', 'author name'],
@@ -11,7 +10,7 @@ const TOKEN_HELP = [
   ['{{analytics}}', 'auto text about Google Analytics (privacy page)'],
 ];
 
-export default function PagesForm({ initial, defaults, info }) {
+export default function PagesForm({ initial, defaults, builtIn, categories }) {
   const router = useRouter();
   const [tab, setTab] = useState('about');
   const [f, setF] = useState(() => JSON.parse(JSON.stringify(initial)));
@@ -25,8 +24,44 @@ export default function PagesForm({ initial, defaults, info }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const set = (k, field, v) => setF((x) => ({ ...x, [k]: { ...x[k], [field]: v } }));
-  const page = f[tab];
+  const isBuiltIn = builtIn.includes(tab);
+  const index = isBuiltIn || tab === 'menu' ? -1 : Number(tab);
+  const page = isBuiltIn ? f[tab] : f.custom[index];
+  const set = (k, field, v) => setF((x) => (builtIn.includes(k)
+    ? { ...x, [k]: { ...x[k], [field]: v } }
+    : { ...x, custom: x.custom.map((p, i) => (i === Number(k) ? { ...p, [field]: v } : p)) }));
+  const path = page ? `/${isBuiltIn ? tab : page.slug}` : '';
+
+  function addPage() {
+    setF((x) => ({ ...x, custom: [...x.custom, { slug: '', title: '', description: '', body: '', seoTitle: '', image: '', noindex: false, draft: false }] }));
+    setTab(String(f.custom.length));
+  }
+  function deletePage() {
+    if (!confirm('Delete this page? It is removed when you save.')) return;
+    setF((x) => ({ ...x, custom: x.custom.filter((_, i) => i !== index), menu: x.menu.filter((m) => m.href !== path) }));
+    setTab('about');
+  }
+  function addVideo() {
+    const url = prompt('Paste a YouTube, Vimeo or .mp4 link');
+    if (!url) return;
+    if (!/(youtube\.com|youtu\.be|vimeo\.com)\/|\.(mp4|webm|ogg)(\?|$)/i.test(url)) return setError('Use a YouTube, Vimeo or .mp4 link.');
+    const title = (prompt('Video title') || 'Video').replace(/[\[\]]/g, '');
+    set(tab, 'body', `${page.body.trimEnd()}\n\n@[${title}](${url.trim()})\n`);
+  }
+
+  const setMenu = (menu) => setF((x) => ({ ...x, menu }));
+  const editItem = (i, field, v) => setMenu(f.menu.map((m, n) => (n === i ? { ...m, [field]: v } : m)));
+  function move(i, d) {
+    const menu = [...f.menu];
+    if (!menu[i + d]) return;
+    [menu[i], menu[i + d]] = [menu[i + d], menu[i]];
+    setMenu(menu);
+  }
+  const targets = [
+    ...builtIn.map((k) => ({ label: f[k].title, href: `/${k}` })),
+    ...f.custom.filter((p) => p.slug).map((p) => ({ label: p.title, href: `/${p.slug}` })),
+    ...categories,
+  ];
 
   function reset() {
     if (!confirm('Replace this page with the default text? Your changes to it will be lost after you save.')) return;
@@ -56,19 +91,60 @@ export default function PagesForm({ initial, defaults, info }) {
   return (
     <form className="editor" onSubmit={save}>
       <div className="tabs" role="tablist">
-        {TABS.map(([id, label]) => (
+        {[...builtIn.map((k) => [k, k[0].toUpperCase() + k.slice(1)]), ...f.custom.map((p, i) => [String(i), p.title || 'New page']), ['menu', 'Menu']].map(([id, label]) => (
           <button key={id} type="button" role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
+        <button type="button" className="btn btn-ghost btn-small" onClick={addPage}>Add page</button>
       </div>
 
+      {tab === 'menu' && (
+        <div className="card">
+          <h2>Menu</h2>
+          <small>All items show in the side menu. Tick Header or Footer to show them there too.</small>
+          {f.menu.map((m, i) => (
+            <div className="row" key={i}>
+              <input className="input" aria-label="Menu name" placeholder="Name" value={m.label} onChange={(e) => editItem(i, 'label', e.target.value)} />
+              <input className="input" aria-label="Menu link" placeholder="/page or https://" value={m.href} onChange={(e) => editItem(i, 'href', e.target.value)} />
+              <div className="actions">
+                <label><input type="checkbox" checked={m.header} onChange={(e) => editItem(i, 'header', e.target.checked)} /> Header</label>
+                <label><input type="checkbox" checked={m.footer} onChange={(e) => editItem(i, 'footer', e.target.checked)} /> Footer</label>
+                <button type="button" className="link-plain" onClick={() => move(i, -1)}>Up</button>
+                <button type="button" className="link-plain" onClick={() => move(i, 1)}>Down</button>
+                <button type="button" className="link-plain" onClick={() => setMenu(f.menu.filter((_, n) => n !== i))}>Remove</button>
+              </div>
+            </div>
+          ))}
+          <select className="input" value="" aria-label="Add menu item" onChange={(e) => {
+            const t = targets.find((x) => x.href === e.target.value) || { label: '', href: '' };
+            setMenu([...f.menu, { label: t.label.slice(0, 40), href: t.href, header: false, footer: false }]);
+          }}>
+            <option value="" disabled>Add menu item…</option>
+            {targets.map((t) => <option key={t.href} value={t.href}>{t.label}</option>)}
+            <option value="custom">Custom link</option>
+          </select>
+        </div>
+      )}
+
+      {page && (
       <div className="panel" key={tab}>
         <div className="card">
           <div className="field-head">
-            <h2>{info[tab].label} page</h2>
-            <a className="btn btn-ghost btn-small" href={info[tab].path} target="_blank" rel="noopener noreferrer">View page</a>
+            <h2>{page.title || 'New page'}</h2>
+            {(isBuiltIn || page.slug) && <a className="btn btn-ghost btn-small" href={path} target="_blank" rel="noopener noreferrer">View page</a>}
           </div>
           <label className="field"><span>Page title</span>
             <input className="input" value={page.title} maxLength={100} onChange={(e) => set(tab, 'title', e.target.value)} />
+          </label>
+          {!isBuiltIn && (
+            <>
+              <label className="field"><span>Web address (yoursite.com/…)</span>
+                <input className="input" value={page.slug} maxLength={80} placeholder="made from the title if empty" onChange={(e) => set(tab, 'slug', e.target.value)} />
+              </label>
+              <label><input type="checkbox" checked={!!page.draft} onChange={(e) => set(tab, 'draft', e.target.checked)} /> Draft (hidden from visitors)</label>
+            </>
+          )}
+          <label className="field"><span>SEO title (empty = page title)</span>
+            <input className="input" value={page.seoTitle} maxLength={100} onChange={(e) => set(tab, 'seoTitle', e.target.value)} />
           </label>
           <label className="field">
             <div className="field-head"><span>Description (shown in Google)</span>
@@ -76,6 +152,10 @@ export default function PagesForm({ initial, defaults, info }) {
             </div>
             <textarea className="input" rows={2} maxLength={300} value={page.description} onChange={(e) => set(tab, 'description', e.target.value)} />
           </label>
+          <label className="field"><span>Share image link (https://… or /images/…)</span>
+            <input className="input" value={page.image} maxLength={500} onChange={(e) => set(tab, 'image', e.target.value)} />
+          </label>
+          <label><input type="checkbox" checked={page.noindex} onChange={(e) => set(tab, 'noindex', e.target.checked)} /> Hide from search engines</label>
         </div>
 
         {tab === 'contact' && (
@@ -100,7 +180,10 @@ export default function PagesForm({ initial, defaults, info }) {
         )}
 
         <div className="card">
-          <h2>Page text</h2>
+          <div className="field-head">
+            <h2>Page text</h2>
+            <button type="button" className="btn btn-ghost btn-small" onClick={addVideo}>Add video</button>
+          </div>
           <label className="field">
             <textarea className="input input-body" rows={16} value={page.body} maxLength={20000} onChange={(e) => set(tab, 'body', e.target.value)} aria-label="Page text" />
             <small>
@@ -114,13 +197,16 @@ export default function PagesForm({ initial, defaults, info }) {
             </ul>
           </details>
           <div className="actions">
-            <button type="button" className="link-plain" onClick={reset}>Reset this page to default text</button>
+            {isBuiltIn
+              ? <button type="button" className="link-plain" onClick={reset}>Reset this page to default text</button>
+              : <button type="button" className="link-plain" onClick={deletePage}>Delete this page</button>}
           </div>
         </div>
       </div>
+      )}
 
       <div className="savebar">
-        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save pages'}</button>
+        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
         {error && <span className="msg msg-error" role="alert" style={{ padding: '0.3rem 0.8rem' }}>{error}</span>}
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}

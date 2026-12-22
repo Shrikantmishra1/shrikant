@@ -89,7 +89,7 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
           <h2 className="drawer-title">More</h2>
           <ul className="drawer-list">
             {pages.map((p) => (
-              <li key={p.href}>
+              <li key={`${p.href}-${p.label}`}>
                 <Link href={p.href} className={`drawer-link drawer-link-quiet${active(p.href) ? ' is-active' : ''}`}>
                   <span className="drawer-name">{p.label}</span>
                 </Link>
@@ -110,10 +110,13 @@ export default function SiteMenu({ siteName, tagline, logoUrl, categories = [], 
 
   return (
     <>
-      {(inline.length > 0 || showLiveSports) && (
+      {(inline.length > 0 || showLiveSports || pages.some((p) => p.header)) && (
       <nav className="nav-inline" aria-label="Categories">
         {inline.map((c) => (
           <Link key={c.slug} href={`/category/${c.slug}`} className={active(`/category/${c.slug}`) ? 'is-active' : ''}>{c.name}</Link>
+        ))}
+        {pages.filter((p) => p.header).map((p, i) => (
+          <Link key={i} href={p.href} className={active(p.href) ? 'is-active' : ''}>{p.label}</Link>
         ))}
         {showLiveSports && (
           <Link href="/sports" className={`nav-sports${active('/sports') ? ' is-active' : ''}`}>Live Scores<LiveBadge /></Link>

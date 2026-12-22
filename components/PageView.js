@@ -1,15 +1,18 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
 import ContactForm from '@/components/ContactForm';
-import { loadPage, pageUrl } from '@/lib/pages';
+import { loadPage } from '@/lib/pages';
 import { absoluteUrl, breadcrumbLd } from '@/lib/seo';
 import { formatDate, SITE_LANG, SITE_URL } from '@/lib/config';
 
 const SOCIAL_LABELS = { twitter: 'X', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', github: 'GitHub' };
 
 export default async function PageView({ pageKey }) {
-  const { s, info, title, description, html, updatedAt, contact } = await loadPage(pageKey);
-  const url = pageUrl(pageKey);
+  const page = await loadPage(pageKey);
+  if (!page) notFound();
+  const { s, info, title, description, html, updatedAt, contact, videos } = page;
+  const url = absoluteUrl(info.path);
   const socials = Object.entries(s.social).filter(([, v]) => v);
   const isContact = pageKey === 'contact';
   const items = isContact
@@ -38,6 +41,10 @@ export default async function PageView({ pageKey }) {
     <article className="post static-page">
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbLd([{ name: s.siteName, url: absoluteUrl('/') }, { name: title, url }])} />
+
+      {videos.filter((v) => v.kind === 'youtube').map((v) => (
+        <JsonLd key={v.id} data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title || title, description: description || title, thumbnailUrl: v.thumb, embedUrl: v.embed, uploadDate: updatedAt || undefined }} />
+      ))}
 
       <nav aria-label="Breadcrumb" className="crumbs">
         <Link href="/">Home</Link>

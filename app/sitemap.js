@@ -1,3 +1,4 @@
+import { getPages, PAGE_KEYS } from '@/lib/pages';
 import { getAllPosts } from '@/lib/posts';
 import { categoryPath, getCategories } from '@/lib/categories';
 import { getSettings } from '@/lib/settings';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const MAX_TAGS = 5;
 
 export default async function sitemap() {
-  const [posts, categories, settings] = await Promise.all([getAllPosts(), getCategories(), getSettings()]);
+  const [posts, categories, settings, pages] = await Promise.all([getAllPosts(), getCategories(), getSettings(), getPages()]);
   const usedCats = new Set(posts.map((p) => p.category));
   // posts hidden from search, or whose canonical points to another site, do not belong in the sitemap
   const indexable = posts.filter((p) => !p.noindex && !(p.canonicalUrl && !p.canonicalUrl.startsWith(absoluteUrl('/'))));
@@ -18,9 +19,15 @@ export default async function sitemap() {
   return [
     { url: absoluteUrl('/'), lastModified: newest, changeFrequency: 'daily', priority: 1 },
     ...(settings.showLiveSports ? [{ url: absoluteUrl('/sports'), changeFrequency: 'hourly', priority: 0.6 }] : []),
-    { url: absoluteUrl('/about'), changeFrequency: 'yearly', priority: 0.5 },
-    { url: absoluteUrl('/contact'), changeFrequency: 'yearly', priority: 0.5 },
-    { url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
+    ...[
+      ...PAGE_KEYS.map((k) => ({ ...pages[k], slug: k })),
+      ...pages.custom.filter((p) => !p.draft),
+    ].filter((p) => !p.noindex).map((p) => ({
+      url: absoluteUrl(`/${p.slug}`),
+      lastModified: p.updatedAt ? new Date(p.updatedAt) : undefined,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    })),
     ...categories.filter((c) => usedCats.has(c.slug)).map((c) => ({
       url: absoluteUrl(categoryPath(c.slug)),
       lastModified: newest,
