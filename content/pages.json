@@ -3,7 +3,10 @@
     "title": "About us",
     "description": "Who we are and why {{siteName}} exists.",
     "body": "## Welcome to {{siteName}}\n\n{{siteName}} is an independent news and blog site written by {{authorName}}. We publish clear, honest and timely stories so you can stay informed without the noise.\n\n## What we do\n\n- Report on local and national events\n- Explain the background, not only the headline\n- Correct mistakes quickly and openly\n\n## Our promise\n\nWe try to check facts before we publish. If we get something wrong, tell us and we will fix it. You can reach us on the [contact page](/contact).\nhttps://en.wikipedia.org/wiki/User:ShrikantMishra555\n\nThank you for reading.",
-    "updatedAt": "2026-11-30"
+    "updatedAt": "2026-11-30",
+    "seoTitle": "",
+    "image": "",
+    "noindex": false
   },
   "contact": {
     "title": "Contact us",
@@ -13,12 +16,56 @@
     "phone": "9911580743",
     "address": "Noida Up",
     "hours": "We reply within 24 hours.",
-    "updatedAt": "2026-11-30"
+    "updatedAt": "2026-11-30",
+    "seoTitle": "",
+    "image": "",
+    "noindex": false
   },
   "privacy": {
     "title": "Privacy Policy",
     "description": "How {{siteName}} handles your information, cookies and analytics.",
     "body": "This Privacy Policy explains what information {{siteName}} ({{siteUrl}}) collects and how it is used. By using this site you agree to this policy.\n\n## Information we collect\n\nWe do not ask you to create an account to read this site. We only receive the information you choose to send us, for example when you email us.\n\n## Analytics and cookies\n\n{{analytics}}\n\n## Links to other sites\n\nPosts may link to other websites. We are not responsible for their content or privacy practices, so please read their policies.\n\n## Embedded content and ads\n\nSome pages may include content from third parties such as YouTube or X. These services may set their own cookies. If we show ads in the future, ad partners may use cookies to show relevant ads.\n\n## Children\n\nThis site is not meant for children under 13 and we do not knowingly collect their data.\n\n## Your choices\n\nYou can block or delete cookies in your browser settings. You can also write to us and ask us to delete any message you sent us.\n\n## Changes to this policy\n\nWe may update this policy from time to time. The date at the top of the page shows when it last changed.\n\n## Contact\n\nQuestions about this policy? Write to {{email}} or use the [contact page](/contact).",
-    "updatedAt": "2026-11-30"
-  }
+    "updatedAt": "2026-11-30",
+    "seoTitle": "",
+    "image": "",
+    "noindex": false
+  },
+  "custom": [
+    {
+      "series": "Shrikant SBS Shorts",
+      "duration": "",
+      "video": "https://www.youtube.com/watch?v=8Q_A7aUNo4Q",
+      "featured": false,
+      "publishedAt": "2026-12-23",
+      "slug": "pm-modi-emotional-yogi-adityanath-kashi",
+      "title": "PM Modi Gets Emotional in Kashi While Speaking About Yogi Adityanath",
+      "description": "In Kashi, PM Modi recalled how Yogi Adityanath wept in Lok Sabha over children dying of encephalitis. Watch the emotional moment.",
+      "body": "## PM Modi's Emotional Moment in Kashi\n\nDuring his December 2026 visit to Varanasi, **Prime Minister Narendra Modi** spoke about **Uttar Pradesh Chief Minister Yogi Adityanath** and recalled an emotional moment from his years as an MP.\n\n## What PM Modi recalled\nPM Modi said Yogi Adityanath had wept in Parliament while raising the deaths of children from encephalitis, urging the government of that time to act. He also said that diseases like this are now history in Uttar Pradesh and highlighted the growth of medical colleges in the state.\n\n## Watch the video\nWatch the Short till the end and share your views in the comments on YouTube.\n\nFor more updates, visit [our YouTube channel](https://youtube.com/@shrikantsbs) or read the [latest news](https://shrikant.sbs/category/latest-news).\n\n#NarendraModi #YogiAdityanath #Kashi #Varanasi #ShrikantSBS",
+      "draft": false,
+      "seoTitle": "PM Modi Gets Emotional About CM Yogi in Kashi",
+      "image": "https://i.ytimg.com/vi/8Q_A7aUNo4Q/hqdefault.jpg",
+      "noindex": false,
+      "updatedAt": "2026-12-23"
+    }
+  ],
+  "menu": [
+    {
+      "label": "About",
+      "href": "/about",
+      "header": false,
+      "footer": true
+    },
+    {
+      "label": "Contact",
+      "href": "/contact",
+      "header": false,
+      "footer": true
+    },
+    {
+      "label": "Privacy Policy",
+      "href": "/privacy",
+      "header": false,
+      "footer": true
+    }
+  ]
 }
