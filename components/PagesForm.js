@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { uploadVideo } from '@/lib/video-upload';
 import { useRouter } from 'next/navigation';
 
 const TOKEN_HELP = [
@@ -15,6 +16,7 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
   const [tab, setTab] = useState('about');
   const [f, setF] = useState(() => JSON.parse(JSON.stringify(initial)));
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
@@ -33,7 +35,7 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
   const path = page ? `/${isBuiltIn ? tab : page.slug}` : '';
 
   function addPage() {
-    setF((x) => ({ ...x, custom: [...x.custom, { slug: '', title: '', description: '', body: '', seoTitle: '', image: '', noindex: false, draft: false }] }));
+    setF((x) => ({ ...x, custom: [...x.custom, { slug: '', title: '', description: '', body: '', series: '', duration: '', video: '', featured: false, seoTitle: '', image: '', noindex: false, draft: false }] }));
     setTab(String(f.custom.length));
   }
   function deletePage() {
@@ -41,6 +43,27 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
     setF((x) => ({ ...x, custom: x.custom.filter((_, i) => i !== index), menu: x.menu.filter((m) => m.href !== path) }));
     setTab('about');
   }
+  async function uploadFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const key = tab;
+    setError('');
+    setBusy(true);
+    setProgress(0);
+    try {
+      const v = await uploadVideo(file, setProgress);
+      set(key, 'video', v.url);
+      set(key, 'duration', v.duration);
+      if (v.image) set(key, 'image', v.image);
+      setToast('Video uploaded. Press Save changes. It plays after the site redeploys.');
+    } catch (err) {
+      setError(`Upload failed: ${err.message}.`);
+    }
+    setBusy(false);
+    setProgress(null);
+  }
+
   function addVideo() {
     const url = prompt('Paste a YouTube, Vimeo or .mp4 link');
     if (!url) return;
@@ -140,6 +163,20 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
               <label className="field"><span>Web address (yoursite.com/…)</span>
                 <input className="input" value={page.slug} maxLength={80} placeholder="made from the title if empty" onChange={(e) => set(tab, 'slug', e.target.value)} />
               </label>
+              <label className="field"><span>Upload video from your laptop (.mp4 or .webm, up to 25 MB)</span>
+                <input className="input" type="file" accept="video/mp4,video/webm" disabled={busy} onChange={uploadFile} />
+                {progress !== null && <small role="status">Uploading {progress}%. Keep this page open.</small>}
+              </label>
+              <label className="field"><span>Video series name (heading of the side list)</span>
+                <input className="input" value={page.series || ''} maxLength={40} placeholder="Videos" onChange={(e) => set(tab, 'series', e.target.value)} />
+              </label>
+              <label className="field"><span>Video length (filled in on upload)</span>
+                <input className="input" value={page.duration || ''} maxLength={8} placeholder="2:05" onChange={(e) => set(tab, 'duration', e.target.value)} />
+              </label>
+              <label className="field"><span>Main video link (makes this a video page)</span>
+                <input className="input" value={page.video || ''} maxLength={500} placeholder="YouTube, Vimeo or .mp4 link" onChange={(e) => set(tab, 'video', e.target.value)} />
+              </label>
+              <label><input type="checkbox" checked={!!page.featured} disabled={!page.video} onChange={(e) => set(tab, 'featured', e.target.checked)} /> Feature this video on the home page (newest 4 show)</label>
               <label><input type="checkbox" checked={!!page.draft} onChange={(e) => set(tab, 'draft', e.target.checked)} /> Draft (hidden from visitors)</label>
             </>
           )}
@@ -206,7 +243,7 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
       )}
 
       <div className="savebar">
-        <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+        <button className="btn" disabled={busy}>{busy ? 'Please wait…' : 'Save changes'}</button>
         {error && <span className="msg msg-error" role="alert" style={{ padding: '0.3rem 0.8rem' }}>{error}</span>}
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}

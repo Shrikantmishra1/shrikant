@@ -646,3 +646,26 @@ a.cat-badge:hover { filter: brightness(1.1); }
   .nav-inline a { padding: 0.35rem 0.55rem; font-size: 0.88rem; }
   .masthead .brand { font-size: 1.15rem; }
 }
+
+/* video pages and featured videos */
+.theatre { width: min(100vw - 1.5rem, 90rem); margin: 0 0 2rem 50%; transform: translateX(-50%); display: grid; grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); gap: 1.75rem; padding: 1.5rem; background: #0c0c0c; color: #fff; border-radius: 12px; font-family: var(--sans); }
+.theatre-player { align-self: start; }
+.theatre-player .video { margin: 0; }
+.theatre-player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.theatre-side { display: flex; flex-direction: column; min-height: 0; contain: size; }
+.theatre-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.9rem; }
+.theatre-head h2 { margin: 0; padding-left: 0.75rem; border-left: 6px solid #fff; font-size: 1.1rem; text-transform: uppercase; color: #fff; }
+.theatre-side ul { list-style: none; margin: 1rem 0 0; padding: 0; overflow-y: auto; flex: 1; }
+.theatre-side a { display: grid; grid-template-columns: 45% 1fr; gap: 0.65rem; align-items: start; padding: 0.5rem; color: #fff; text-decoration: none; font-size: 0.95rem; line-height: 1.35; border-radius: 8px; }
+.theatre-side a:hover, .theatre-side a[aria-current] { background: #262626; }
+.theatre-thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: #222; border-radius: 6px; overflow: hidden; }
+.theatre-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.theatre-thumb span { position: absolute; left: 0.35rem; bottom: 0.35rem; background: rgba(0,0,0,.7); border-radius: 4px; padding: 0 0.35rem; font-size: 0.75rem; }
+@media (max-width: 800px) { .theatre { grid-template-columns: 1fr; padding: 0.75rem; } .theatre-side { contain: none; max-height: 26rem; } }
+.video-rail { margin: 2.5rem 0; font-family: var(--sans); }
+.video-rail ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.25rem; }
+.video-rail a { display: grid; gap: 0.4rem; color: var(--ink); text-decoration: none; }
+.video-rail time { color: var(--muted); font-size: 0.85rem; }
+.video-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.video-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-thumb span { position: relative; color: #fff; background: rgba(0,0,0,.65); border-radius: 50%; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }

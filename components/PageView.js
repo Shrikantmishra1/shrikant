@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import VideoTheatre from '@/components/VideoTheatre';
 import JsonLd from '@/components/JsonLd';
 import ContactForm from '@/components/ContactForm';
 import { loadPage } from '@/lib/pages';
@@ -11,7 +12,7 @@ const SOCIAL_LABELS = { twitter: 'X', facebook: 'Facebook', instagram: 'Instagra
 export default async function PageView({ pageKey }) {
   const page = await loadPage(pageKey);
   if (!page) notFound();
-  const { s, info, title, description, html, updatedAt, contact, videos } = page;
+  const { s, info, title, description, html, updatedAt, contact, videos, videoHtml, series, playlist, image } = page;
   const url = absoluteUrl(info.path);
   const socials = Object.entries(s.social).filter(([, v]) => v);
   const isContact = pageKey === 'contact';
@@ -42,8 +43,8 @@ export default async function PageView({ pageKey }) {
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbLd([{ name: s.siteName, url: absoluteUrl('/') }, { name: title, url }])} />
 
-      {videos.filter((v) => v.kind === 'youtube').map((v) => (
-        <JsonLd key={v.id} data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title || title, description: description || title, thumbnailUrl: v.thumb, embedUrl: v.embed, uploadDate: updatedAt || undefined }} />
+      {videos.map((v) => ({ ...v, thumb: v.thumb || (image && absoluteUrl(image)) })).filter((v) => v.thumb).map((v) => (
+        <JsonLd key={v.embed} data={{ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title || title, description: description || title, thumbnailUrl: v.thumb, embedUrl: v.kind === 'file' ? undefined : v.embed, contentUrl: v.kind === 'file' ? absoluteUrl(v.embed) : undefined, uploadDate: updatedAt || undefined }} />
       ))}
 
       <nav aria-label="Breadcrumb" className="crumbs">
@@ -51,6 +52,8 @@ export default async function PageView({ pageKey }) {
         <span aria-hidden="true">/</span>
         <span aria-current="page">{title}</span>
       </nav>
+
+      {videoHtml && <VideoTheatre html={videoHtml} series={series} videos={playlist} current={pageKey} />}
 
       <h1 className="post-title">{title}</h1>
       {updatedAt && <p className="byline">Last updated {formatDate(updatedAt)}</p>}

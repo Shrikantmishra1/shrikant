@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
+import VideoCards from '@/components/VideoCards';
+import { getFeaturedVideos } from '@/lib/pages';
 import PostList from '@/components/PostList';
 import Pagination from '@/components/Pagination';
 import { getAllPosts } from '@/lib/posts';
@@ -43,6 +45,7 @@ export default async function Home({ searchParams }) {
   const featured = page === 1 ? items[0] : null;
   const list = featured ? items.slice(1) : items;
   const tags = topTags(all);
+  const videos = page === 1 ? await getFeaturedVideos() : [];
 
   return (
     <>
@@ -61,6 +64,8 @@ export default async function Home({ searchParams }) {
           </Link>
         </article>
       )}
+
+      <VideoCards videos={videos} heading="Featured videos" />
 
       {page === 1 && categories.length > 0 && (
         <nav className="cat-chips" aria-label="Categories">
