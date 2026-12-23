@@ -72,6 +72,12 @@
       "href": "https://news.shrikant.sbs/",
       "header": true,
       "footer": false
+    },
+    {
+      "label": "Editorial Policy",
+      "href": "/editorial-policy",
+      "header": false,
+      "footer": true
     }
   ]
 }
