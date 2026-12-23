@@ -72,6 +72,12 @@
       "href": "https://news.shrikant.sbs/",
       "header": true,
       "footer": false
+    },
+    {
+      "label": "Frequently Asked Questions",
+      "href": "/faq",
+      "header": false,
+      "footer": true
     }
   ]
 }
