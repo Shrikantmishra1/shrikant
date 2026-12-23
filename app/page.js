@@ -42,49 +42,64 @@ export default async function Home({ searchParams }) {
     );
   }
 
-  const featured = page === 1 ? items[0] : null;
-  const list = featured ? items.slice(1) : items;
+  const front = page === 1;
+  const lead = front ? items[0] : null;
+  const side = front ? items.slice(1, 4) : [];
+  const latest = front ? all.slice(4, 12) : [];
+  const list = front ? [] : items;
+  const sections = front
+    ? categories.map((c) => ({ ...c, posts: all.filter((p) => p.category === c.slug).slice(0, 4) })).filter((c) => c.posts.length)
+    : [];
+  const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   const tags = topTags(all);
-  const videos = page === 1 ? await getFeaturedVideos() : [];
+  const videos = front ? await getFeaturedVideos() : [];
+
+  const Story = ({ p, className = '', excerpt = false, image = true }) => (
+    <Link href={`/blog/${p.slug}`} className={`story ${className}`}>
+      {image && p.coverImage && <img src={p.coverImage} alt={p.coverAlt || ''} loading={className === 'lead' ? 'eager' : 'lazy'} />}
+      {names[p.category] && <span className="kicker">{names[p.category]}</span>}
+      {className === 'lead' ? <h2>{p.title}</h2> : <h3>{p.title}</h3>}
+      {excerpt && p.excerpt && <p>{p.excerpt}</p>}
+      <time dateTime={p.date}>{formatDate(p.date)}</time>
+    </Link>
+  );
 
   return (
-    <>
+    <div className="news">
       <h1 className="sr-only">{s.siteName}: {s.tagline}</h1>
       <JsonLd data={blogLd(items, s)} />
 
-      {featured && (
-        <article className="feature">
-          <Link href={`/blog/${featured.slug}`} className="feature-link">
-            {featured.coverImage && (
-              <img className="feature-img" src={featured.coverImage} alt={featured.coverAlt || ''} fetchpriority="high" decoding="async" />
-            )}
-            <time className="date" dateTime={featured.date}>{formatDate(featured.date)}</time>
-            <h2 className="feature-title">{featured.title}</h2>
-            {featured.excerpt && <p className="feature-excerpt">{featured.excerpt}</p>}
-          </Link>
-        </article>
+      {front && tags.length > 0 && (
+        <nav className="trending" aria-label="Trending topics">
+          <strong>Trending</strong>
+          {tags.map((t) => <Link key={t.key} href={tagPath(t.name)}>{t.name}</Link>)}
+        </nav>
+      )}
+
+      {lead && (
+        <div className="front">
+          <Story p={lead} className="lead" excerpt />
+          <div className="side">{side.map((p) => <Story key={p.slug} p={p} />)}</div>
+          {latest.length > 0 && (
+            <section className="latest">
+              <h2>Latest</h2>
+              {latest.map((p) => <Story key={p.slug} p={p} image={false} />)}
+            </section>
+          )}
+        </div>
       )}
 
       <VideoCards videos={videos} heading="Featured videos" />
 
-      {page === 1 && categories.length > 0 && (
-        <nav className="cat-chips" aria-label="Categories">
-          {categories.map((c) => (
-            <Link key={c.slug} className="cat-chip" href={categoryPath(c.slug)}>{c.name}</Link>
-          ))}
-        </nav>
-      )}
-
-      {page === 1 && tags.length > 0 && (
-        <nav className="tags topics" aria-label="Topics">
-          {tags.map((t) => (
-            <Link key={t.key} className="tag-pill" href={tagPath(t.name)}>{t.name}</Link>
-          ))}
-        </nav>
-      )}
+      {sections.map((c) => (
+        <section key={c.slug} className="band">
+          <h2><Link href={categoryPath(c.slug)}>{c.name}</Link></h2>
+          <div className="grid4">{c.posts.map((p) => <Story key={p.slug} p={p} />)}</div>
+        </section>
+      ))}
 
       {list.length > 0 && <PostList posts={list} label="Posts" categories={categories} />}
       <Pagination page={page} totalPages={totalPages} basePath="/" />
-    </>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import './globals.css';
+import './news.css';
 import Link from 'next/link';
 import { getMenu } from '@/lib/pages';
-import { Newsreader, Bricolage_Grotesque } from 'next/font/google';
+import { Lato } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
 import Analytics from '@/components/Analytics';
 import SiteMenu from '@/components/SiteMenu';
@@ -12,8 +13,7 @@ import { absoluteUrl, brandName, websiteLd } from '@/lib/seo';
 import { categoryPath } from '@/lib/categories';
 import { DEFAULT_ACCENT, getSettings, inkOn } from '@/lib/settings';
 
-const serif = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
-const sans = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const sans = Lato({ subsets: ['latin', 'latin-ext'], weight: ['400', '700', '900'], variable: '--font-sans', display: 'swap' });
 
 export async function generateViewport() {
   const s = await getSettings();
@@ -72,7 +72,7 @@ export default async function RootLayout({ children }) {
   const menuCats = cats.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] || 0 }));
 
   return (
-    <html lang={SITE_LANG} className={`${serif.variable} ${sans.variable}`} data-theme={s.theme === 'auto' ? undefined : s.theme}>
+    <html lang={SITE_LANG} className={sans.variable} data-theme={s.theme === 'auto' ? undefined : s.theme}>
       <head>
         <link rel="alternate" type="application/rss+xml" title={`${s.siteName} feed`} href="/feed.xml" />
         {customAccent && (
@@ -88,6 +88,9 @@ export default async function RootLayout({ children }) {
             {s.logoUrl && <img className="brand-logo" src={s.logoUrl} alt="" />}
             <span className="brand">{s.siteName}</span>
           </Link>
+          <form className="site-search" action="/search" role="search">
+            <input type="search" name="q" placeholder="Search" aria-label="Search news" />
+          </form>
           <SiteMenu
             siteName={s.siteName}
             tagline={s.tagline}
