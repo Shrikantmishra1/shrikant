@@ -167,9 +167,6 @@ export default function PagesForm({ initial, defaults, builtIn, categories }) {
                 <input className="input" type="file" accept="video/mp4,video/webm" disabled={busy} onChange={uploadFile} />
                 {progress !== null && <small role="status">Uploading {progress}%. Keep this page open.</small>}
               </label>
-              <label className="field"><span>Video series name (heading of the side list)</span>
-                <input className="input" value={page.series || ''} maxLength={40} placeholder="Videos" onChange={(e) => set(tab, 'series', e.target.value)} />
-              </label>
               <label className="field"><span>Video length (filled in on upload)</span>
                 <input className="input" value={page.duration || ''} maxLength={8} placeholder="2:05" onChange={(e) => set(tab, 'duration', e.target.value)} />
               </label>

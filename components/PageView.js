@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import VideoTheatre from '@/components/VideoTheatre';
+import VideoCards from '@/components/VideoCards';
 import JsonLd from '@/components/JsonLd';
 import ContactForm from '@/components/ContactForm';
 import { loadPage } from '@/lib/pages';
@@ -12,7 +12,7 @@ const SOCIAL_LABELS = { twitter: 'X', facebook: 'Facebook', instagram: 'Instagra
 export default async function PageView({ pageKey }) {
   const page = await loadPage(pageKey);
   if (!page) notFound();
-  const { s, info, title, description, html, updatedAt, contact, videos, videoHtml, series, playlist, image } = page;
+  const { s, info, title, description, html, updatedAt, contact, videos, videoHtml, moreVideos, image } = page;
   const url = absoluteUrl(info.path);
   const socials = Object.entries(s.social).filter(([, v]) => v);
   const isContact = pageKey === 'contact';
@@ -53,7 +53,7 @@ export default async function PageView({ pageKey }) {
         <span aria-current="page">{title}</span>
       </nav>
 
-      {videoHtml && <VideoTheatre html={videoHtml} series={series} videos={playlist} current={pageKey} />}
+      {videoHtml && <div className="video-stage" dangerouslySetInnerHTML={{ __html: videoHtml }} />}
 
       <h1 className="post-title">{title}</h1>
       {updatedAt && <p className="byline">Last updated {formatDate(updatedAt)}</p>}
@@ -91,6 +91,8 @@ export default async function PageView({ pageKey }) {
           )}
         </>
       )}
+
+      <VideoCards videos={moreVideos} heading="More videos" />
 
       {pageKey === 'about' && (
         <div className="actions cta-row">
