@@ -30,7 +30,24 @@
     "image": "",
     "noindex": false
   },
-  "custom": [],
+  "custom": [
+    {
+      "series": "",
+      "duration": "",
+      "video": "",
+      "featured": false,
+      "publishedAt": "2026-12-24",
+      "slug": "editorial-policy",
+      "title": "Editorial Policy",
+      "description": "How Shrikant SBS checks facts, uses sources and corrects mistakes in its news and blog stories.",
+      "body": "## Our aim\n\nShrikant SBS wants to share clear and honest stories in simple language that anyone can understand.\n\n## Sources and fact-checking\n\nWe try to check facts before publishing. We rely on official statements, government websites and trusted news sources. Where possible, we link to the source.\n\n## News and opinion\n\nWe try to keep news and personal opinion separate. Opinion pieces should be clearly marked.\n\n## Headlines\n\nWe aim to write headlines that match the story and do not mislead readers.\n\n## Corrections and updates\n\nIf we find a mistake, we fix it and mention the change in the article. When there is new information, we update the story.\n\n## Images and videos\n\nWe aim to use our own media or media we have permission to use, and to give credit where needed.\n\n## Contact us\n\nFound an error or have feedback? Please tell us through our [contact page](/contact). Include the article link so we can check it quickly.",
+      "draft": false,
+      "seoTitle": "Editorial Policy: Fact-Checking and Corrections",
+      "image": "",
+      "noindex": false,
+      "updatedAt": "2026-12-24"
+    }
+  ],
   "menu": [
     {
       "label": "About",
