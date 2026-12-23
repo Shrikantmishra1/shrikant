@@ -49,6 +49,12 @@
       "href": "/privacy",
       "header": false,
       "footer": true
+    },
+    {
+      "label": "Business Listing",
+      "href": "https://news.shrikant.sbs/",
+      "header": true,
+      "footer": false
     }
   ]
 }
