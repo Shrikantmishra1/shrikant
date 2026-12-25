@@ -1,0 +1,24 @@
+{
+  "slug": "wirewalker-wave-powered-ocean-profiler",
+  "title": "Wirewalker: The Ocean Profiler Powered by Waves",
+  "date": "2026-12-25",
+  "excerpt": "A yellow instrument that climbs up and down a wire using only wave energy. Here is how the Wirewalker works, with photos from aboard and around Sagar Sampada.",
+  "content": "Most of the ocean's story is hidden below the surface. A satellite can see the top of the sea, and a ship can lower instruments for a while, then it has to move on. The Wirewalker is built to keep watching.\n\n# What is a Wirewalker?\n\nThe Wirewalker is a vertical profiler, a platform that carries sensors up and down through the water. It was developed for ocean research and is produced by Del Mar Oceanographic. Its most striking feature is that it needs no motor to move. Ocean waves do the work.\n\n# How it works\n\nThe system has a few main parts:\n\n- A buoy that floats at the surface\n- A long wire hanging below it\n- A weight at the bottom that keeps the wire straight\n- The profiler, which travels along the wire and carries the sensors\n\nAs waves lift and drop the buoy, the wire moves with it. A mechanical cam grips the wire and ratchets the profiler downward. At the bottom, the cam lets go, and the buoyant profiler rises smoothly to the surface. Then the cycle starts again.\n\nBatteries power the sensors, but not the movement.\n\n# What it can measure\n\nThe payload can be chosen to suit the study. Common measurements include:\n\n- Temperature and salinity\n- Depth\n- Dissolved oxygen\n- Chlorophyll\n- Turbidity\n- Currents\n\nRepeating these profiles again and again shows how the upper ocean changes over hours and days, something a single measurement from a ship can easily miss.\n\n# On deck with Sagar Sampada\n\nThe photos here show a Wirewalker being prepared and lowered from Sagar Sampada, a research vessel owned by India's Ministry of Earth Sciences. On deck, a team in hard hats fits the yellow body together beside a large coil of wire. In the water, the bright buoy marks the system's position, with the red ship on the horizon.\n\n# Why it matters for India\n\nThe seas around India shape the monsoon, fisheries and cyclones. Frequent measurements below the surface help scientists understand these waters better.\n\nIndia has also been working on its own technology. In August 2026, it was reported that the National Institute of Ocean Technology had demonstrated an indigenous wave-powered profiler in sea trials off Chennai, covering the upper 200 metres.\n\nA simple idea, using the sea's own motion to study the sea, can go a long way.\n[Top 10 Daily Use Products in India That Will Be in High Demand in 2027](/blog/top-10-daily-use-products-india-2027)\n\n[Venezuela Oil to China: Why Tankers Were Rerouted and What Changed in December 2026](/blog/venezuela-oil-china-tankers-rerouted-first-cargo-since-maduro)",
+  "coverImage": "/images/my34hrnp-wirewalker-banner-4k.webp",
+  "coverAlt": "Wirewalker banner with three photos: a team in hard hats assembling the yellow profiler on a ship's deck, the profiler being",
+  "seoTitle": "Wirewalker: The Wave-Powered Ocean Profiler Explained",
+  "seoDescription": "How the Wirewalker uses ocean waves to profile the sea without a motor, with photos of the system and India's research vessel Sagar Sampada.",
+  "category": "tech-news",
+  "tags": [
+    "wirewalker",
+    "ocean",
+    "science",
+    "India",
+    "technology"
+  ],
+  "canonicalUrl": "",
+  "noindex": false,
+  "published": true,
+  "createdAt": "2026-12-25T15:06:39.845Z",
+  "updatedAt": "2026-12-25T15:06:39.845Z"
+}
