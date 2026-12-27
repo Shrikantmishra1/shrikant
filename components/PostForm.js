@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { previewSrc, uploadImage } from '@/lib/upload-client';
-import { countWords, parseTags, slugify } from '@/lib/text';
+import { cleanFolder, countWords, parseTags, postPath, slugify } from '@/lib/text';
 
 const cleanName = (n) => n.replace(/[^\w.\-]/g, '-');
 
@@ -12,9 +12,13 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
   const [form, setForm] = useState({
     title: initial?.title || '',
     slug: initial?.slug || '',
+    folder: initial?.folder || '',
     date: initial?.date || today,
     excerpt: initial?.excerpt || '',
     content: initial?.content || '',
+    titleHi: initial?.titleHi || '',
+    excerptHi: initial?.excerptHi || '',
+    contentHi: initial?.contentHi || '',
     coverImage: initial?.coverImage || '',
     coverAlt: initial?.coverAlt || '',
     seoTitle: initial?.seoTitle || '',
@@ -102,7 +106,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
   function addLink(p) {
     const el = textRef.current;
     const selected = el && el.selectionEnd > el.selectionStart ? form.content.slice(el.selectionStart, el.selectionEnd) : '';
-    insertAtCursor(`[${selected || p.title}](/blog/${p.slug})`, { wrap: true });
+    insertAtCursor(`[${selected || p.title}](${postPath(p)})`, { wrap: true });
     setLinkQuery('');
   }
 
@@ -149,7 +153,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
     [!!form.coverImage && !!form.coverAlt.trim(), 'Cover image has alt text'],
     [parseTags(form.tags).length > 0, 'At least one tag'],
     [words >= 300, `At least 300 words (now ${words})`],
-    [(form.content.split('](/blog/').length - 1) + (host ? form.content.split(`](${siteUrl}/blog/`).length - 1 : 0) >= 2, 'At least 2 internal links to other posts'],
+    [linkPosts.reduce((n, p) => n + form.content.split(`${postPath(p)})`).length - 1, 0) >= 2, 'At least 2 internal links to other posts'],
   ];
 
   return (
@@ -183,6 +187,19 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
           <small>{isEdit ? 'The link stays the same after publishing.' : 'Optional. Letters, numbers, hyphens.'}</small>
         </label>
       </div>
+
+      <label className="field">
+        <span>URL folder (optional)</span>
+        <input
+          className="input"
+          value={form.folder}
+          placeholder="blog"
+          onChange={(e) => set('folder', e.target.value)}
+        />
+        <small>
+          Address: <code>{postPath({ folder: cleanFolder(form.folder), slug: slugPreview })}</code>. Leave empty for /blog/. Type worlds or world/india to use your own.
+        </small>
+      </label>
 
       <div className="field">
         <span>Cover image</span>
@@ -292,6 +309,23 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
         </small>
       </div>
 
+      <fieldset className="seo-box">
+        <legend>Hindi version (optional)</legend>
+        <small>Fill the Hindi title and post to show the EN / हिंदी button on this post.</small>
+        <label className="field">
+          <span>Hindi title</span>
+          <input className="input" lang="hi" value={form.titleHi} onChange={(e) => set('titleHi', e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Hindi summary</span>
+          <textarea className="input" lang="hi" rows={2} maxLength={300} value={form.excerptHi} onChange={(e) => set('excerptHi', e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Hindi post</span>
+          <textarea className="input input-body" lang="hi" rows={14} value={form.contentHi} onChange={(e) => set('contentHi', e.target.value)} />
+        </label>
+      </fieldset>
+
       <label className="field">
         <span>Category</span>
         <select className="input" value={categories.some((c) => c.slug === form.category) ? form.category : ''} onChange={(e) => set('category', e.target.value)}>
@@ -318,7 +352,7 @@ export default function PostForm({ initial, isEdit = false, today, siteUrl = '',
         <legend>Search and sharing</legend>
 
         <div className="serp" aria-label="Search result preview">
-          <div className="serp-url">{host}{host ? ' › blog › ' : ''}{slugPreview}</div>
+          <div className="serp-url">{host}{postPath({ folder: cleanFolder(form.folder), slug: slugPreview })}</div>
           <div className="serp-title">{serpTitle}</div>
           <div className="serp-desc">{serpDesc}</div>
         </div>

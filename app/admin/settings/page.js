@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
   const [stored, posts] = await Promise.all([getStoredSettings(), getAllPosts()]);
-  const latest = posts[0] ? `${SITE_URL}${postPath(posts[0].slug)}` : '';
+  const latest = posts[0] ? `${SITE_URL}${postPath(posts[0])}` : '';
   return (
     <section>
       <h1>Site settings</h1>

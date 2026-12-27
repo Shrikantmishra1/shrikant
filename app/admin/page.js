@@ -2,6 +2,7 @@ import Link from 'next/link';
 import DeleteButton from '@/components/DeleteButton';
 import { describeError, getAllPosts } from '@/lib/posts';
 import { formatDate, todayString } from '@/lib/config';
+import { postPath } from '@/lib/text';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,7 @@ export default async function Dashboard() {
                 <span className={`tag ${cls}`}>{label}</span>
                 <div className="admin-actions">
                   <Link href={`/admin/edit/${p.slug}`}>Edit</Link>
-                  {label !== 'Draft' && <Link href={`/blog/${p.slug}`} target="_blank">View</Link>}
+                  {label !== 'Draft' && <Link href={postPath(p)} target="_blank">View</Link>}
                   <DeleteButton slug={p.slug} title={p.title} />
                 </div>
               </li>

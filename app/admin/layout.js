@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }) {
           <Link href="/admin/new">New post</Link>
           <Link href="/admin/categories">Categories</Link>
           <Link href="/admin/pages">Pages</Link>
+          <Link href="/admin/redirects">Redirects</Link>
           <Link href="/admin/settings">Settings</Link>
           <Link href="/admin/status">Status</Link>
           <Link href="/" target="_blank">View site</Link>

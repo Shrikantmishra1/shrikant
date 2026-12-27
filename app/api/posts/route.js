@@ -1,6 +1,6 @@
 import { isAdmin } from '@/lib/auth-server';
 import { deletePost, describeError, getPost, savePost } from '@/lib/posts';
-import { SLUG_RE, parseTags, slugify } from '@/lib/text';
+import { RESERVED_FOLDERS, SLUG_RE, cleanFolder, parseTags, slugify } from '@/lib/text';
 import { todayString } from '@/lib/config';
 import { loadCategories } from '@/lib/categories';
 
@@ -49,6 +49,9 @@ async function handlePost(req) {
     if (!cats.some((c) => c.slug === category)) return bad('Pick a category from the list.');
   }
 
+  const folder = cleanFolder(b.folder);
+  if (RESERVED_FOLDERS.includes(folder.split('/')[0])) return bad(`The URL cannot start with /${folder.split('/')[0]}/.`);
+
   const isEdit = Boolean(b.isEdit);
   const slug = isEdit ? String(b.slug || '') : slugify(String(b.slug || '') || title) || `post-${date}`;
   if (!SLUG_RE.test(slug)) return bad('Link can only use letters, numbers and hyphens.');
@@ -60,10 +63,14 @@ async function handlePost(req) {
   const now = new Date().toISOString();
   await savePost({
     slug,
+    folder,
     title,
     date,
     excerpt: String(b.excerpt || '').trim().slice(0, 300),
     content: String(b.content || ''),
+    titleHi: String(b.titleHi || '').trim(),
+    excerptHi: String(b.excerptHi || '').trim().slice(0, 300),
+    contentHi: String(b.contentHi || '').trim(),
     coverImage,
     coverAlt: String(b.coverAlt || '').trim().slice(0, 125),
     seoTitle: String(b.seoTitle || '').trim().slice(0, 120),

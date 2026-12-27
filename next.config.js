@@ -8,6 +8,8 @@ module.exports = {
       { source: '/', headers: publicCache },
       { source: '/blog/:slug*', headers: publicCache },
       { source: '/tag/:tag*', headers: publicCache },
+      // posts with their own URL, e.g. /worlds/my-post
+      { source: '/:folder((?!admin|api|category|tag|images|_next)[^/]+)/:path+', headers: publicCache },
       { source: '/category/:slug*', headers: publicCache },
       { source: '/about', headers: publicCache },
       { source: '/contact', headers: publicCache },

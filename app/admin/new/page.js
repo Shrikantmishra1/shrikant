@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function NewPost() {
   const categories = await loadCategories({ fresh: true });
-  const linkPosts = await getAllPosts({ includeDrafts: true }).then((l) => l.map((p) => ({ slug: p.slug, title: p.title }))).catch(() => []);
+  const linkPosts = await getAllPosts({ includeDrafts: true }).then((l) => l.map((p) => ({ slug: p.slug, title: p.title, folder: p.folder }))).catch(() => []);
   return (
     <section>
       <h1>New post</h1>

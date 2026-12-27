@@ -23,7 +23,7 @@ export default async function EditPost({ params }) {
   }
   if (!post) notFound();
   const categories = await loadCategories({ fresh: true });
-  const linkPosts = await getAllPosts({ includeDrafts: true }).then((l) => l.map((p) => ({ slug: p.slug, title: p.title }))).catch(() => []);
+  const linkPosts = await getAllPosts({ includeDrafts: true }).then((l) => l.map((p) => ({ slug: p.slug, title: p.title, folder: p.folder }))).catch(() => []);
   return (
     <section>
       <h1>Edit post</h1>
