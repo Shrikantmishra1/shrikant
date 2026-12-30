@@ -108,4 +108,4 @@ Read our [FCRA bill explainer](/blog/fcra-amendment-bill-2026-explained).
 
 - Site is described as a news and information site: `NewsMediaOrganization`, `WebSite`, `NewsArticle` (+ `VideoObject`), `BreadcrumbList`, home `CollectionPage` + `ItemList`.
 - Sitemap lists at most 5 tag pages (`MAX_TAGS` in `app/sitemap.js`).
-- Titles use the short brand ("Shrikant SBS") and never repeat it.
+- Titles use the short brand ("Shrikant SBS") and never repeat it...
